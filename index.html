@@ -41,29 +41,28 @@ h1{font-size:21px;letter-spacing:2px;margin:0}.sub{font-size:10px;color:var(--mu
 /* 포카 사진 + 이름 한 줄 */
 .wish-chip{
   display:flex;
+  flex-direction:column;
   align-items:center;
-  gap:10px;
-  min-width:0;
+  gap:6px;
+  position:relative;
   background:var(--panel2);
   border:1px solid var(--line);
-  padding:8px;
+  padding:10px;
   border-radius:10px;
   font-size:12px;
 }
 
-/* 위시리스트 포카 사진 */
 .wish-thumb{
-  width:42px;
-  height:56px;
+  width:100%;
+  max-width:100px;
+  aspect-ratio:3 / 4;
   object-fit:cover;
   border-radius:6px;
-  flex-shrink:0;
 }
 
-/* 포카 이름 */
 .wish-name{
-  flex:1;
-  min-width:0;
+  width:100%;
+  text-align:center;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
@@ -71,13 +70,14 @@ h1{font-size:21px;letter-spacing:2px;margin:0}.sub{font-size:10px;color:var(--mu
   font-weight:600;
 }
 
-/* 위시 해제 버튼 */
 .wish-chip button{
+  position:absolute;
+  top:5px;
+  right:7px;
   border:0;
-  background:none;
+  background:rgba(0,0,0,.6);
   color:var(--pink);
   font-size:17px;
-  flex-shrink:0;
 }
 
 @media(max-width:650px){
