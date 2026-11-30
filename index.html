@@ -87,6 +87,11 @@ h1{font-size:21px;letter-spacing:2px;margin:0}.sub{font-size:10px;color:var(--mu
 }
 footer{text-align:center;color:#666573;font-size:10px;margin-top:35px;letter-spacing:1px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:650px){.app{padding:20px 14px 40px}header{align-items:flex-start}.header-actions .ghost{display:none}.hero{padding:20px}.hero h2{font-size:21px}.hero-mark{font-size:34px}.stats{grid-template-columns:repeat(2,1fr);gap:9px}.stat{padding:13px}.stat-value{font-size:23px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.section-head{align-items:flex-start;flex-direction:column}.header-actions .primary{padding:9px 10px;font-size:12px}}
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
 </style>
 </head>
 <body>
@@ -7059,6 +7064,28 @@ const categorySelect = document.getElementById("categorySelect");
   categorySelect.appendChild(option);
 });
 render();
+</script>
+    <script>
+// 이미지 우클릭 방지
+document.addEventListener("contextmenu", function(e) {
+  if (e.target.tagName === "IMG") {
+    e.preventDefault();
+  }
+});
+
+// 이미지 드래그 방지
+document.addEventListener("dragstart", function(e) {
+  if (e.target.tagName === "IMG") {
+    e.preventDefault();
+  }
+});
+
+// 이미지 선택 방지
+document.addEventListener("selectstart", function(e) {
+  if (e.target.tagName === "IMG") {
+    e.preventDefault();
+  }
+});
 </script>
 </body>
 </html>
