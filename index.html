@@ -6871,13 +6871,101 @@ document.getElementById("wishList").addEventListener("click",e=>{const b=e.targe
 document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
 ["searchInput","categorySelect","sortSelect"].forEach(id=>document.getElementById(id).addEventListener(id==="searchInput"?"input":"change",render));
 document.getElementById("resetBtn").addEventListener("click",()=>{if(confirm("보유 수량과 위시리스트를 모두 초기화할까요?")){state={};save()}});
-document.getElementById("exportBtn").addEventListener("click",()=>{
- const wished=cards.filter(c=>get(c.id).wish);
- if(!wished.length){alert("먼저 하트 버튼을 눌러 위시 포카를 추가해 주세요.");return}
- const win=window.open("","_blank");
- const rows=wished.map(c=>`<div class="item"><img class="thumb" src="${c.src}" alt=""><div><b>${c.name}</b><small>${c.tags || ""} · ${c.category}</small></div></div>`).join("");
- win.document.write(`<!doctype html><html lang="ko"><meta charset="utf-8"><title>MY WISHLIST</title><style>body{font-family:Arial,sans-serif;background:#111116;color:#f5f3f7;padding:35px}.wrap{max-width:800px;margin:auto}h1{letter-spacing:3px;color:#f18ab5}.desc{color:#aaa}.items{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:25px}.item{background:#20202a;border:1px solid #393943;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.thumb{width:54px;height:72px;object-fit:contain;background:#292936;border-radius:6px}.item small{display:block;color:#aaa;margin-top:6px;font-size:10px}@media print{body{background:#fff;color:#111}.item{background:#fff;border-color:#ccc}.desc,.item small{color:#555}}</style><div class="wrap"><h1>WANTED PHOTOCARDS</h1><p class="desc">MY WISHLIST · ${wished.length} CARDS</p><div class="items">${rows}</div></div><script>window.onload=()=>window.print()<\/script></html>`);
- win.document.close();
+// 위시리스트를 PNG 이미지로 저장
+document.getElementById("exportBtn").addEventListener("click", async () => {
+  const wished = cards.filter(c => get(c.id).wish);
+
+  if (!wished.length) {
+    alert("먼저 하트 버튼을 눌러 위시 포카를 추가해 주세요.");
+    return;
+  }
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  // 이미지 크기 설정
+  const cols = 4;
+  const cardW = 250;
+  const cardH = 340;
+  const gap = 24;
+  const margin = 60;
+  const rows = Math.ceil(wished.length / cols);
+
+  canvas.width = margin * 2 + cols * cardW + (cols - 1) * gap;
+  canvas.height = 250 + rows * (cardH + gap) + margin;
+
+  // 배경
+  ctx.fillStyle = "#111116";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // 제목
+  ctx.fillStyle = "#f18ab5";
+  ctx.font = "bold 42px Arial";
+  ctx.fillText("WANTED PHOTOCARDS", margin, 100);
+
+  ctx.fillStyle = "#aaaaaa";
+  ctx.font = "20px Arial";
+  ctx.fillText(`MY WISHLIST · ${wished.length} CARDS`, margin, 145);
+
+  // 포카 이미지 불러오기
+  for (let i = 0; i < wished.length; i++) {
+    const c = wished[i];
+    const x = margin + (i % cols) * (cardW + gap);
+    const y = 200 + Math.floor(i / cols) * (cardH + gap);
+
+    // 카드 배경
+    ctx.fillStyle = "#20202a";
+    ctx.fillRect(x, y, cardW, cardH);
+
+    // 포카 이미지
+    const img = new Image();
+
+    try {
+      img.src = c.src;
+      await img.decode();
+
+      const maxW = 210;
+      const maxH = 255;
+      const ratio = Math.min(maxW / img.width, maxH / img.height);
+      const imgW = img.width * ratio;
+      const imgH = img.height * ratio;
+
+      ctx.drawImage(
+        img,
+        x + (cardW - imgW) / 2,
+        y + 15,
+        imgW,
+        imgH
+      );
+    } catch (error) {
+      console.warn("이미지를 불러오지 못했습니다:", c.src);
+    }
+
+    // 포카 이름
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 17px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(c.name, x + cardW / 2, y + 305, cardW - 20);
+
+    ctx.textAlign = "left";
+  }
+
+  // PNG 다운로드
+  canvas.toBlob(blob => {
+    if (!blob) {
+      alert("이미지 저장에 실패했습니다.");
+      return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "MY_WISHLIST.png";
+    a.click();
+
+    URL.revokeObjectURL(url);
+  }, "image/png");
 });
 // 원본 포카 코드에 등록된 실제 카테고리를 자동으로 구성
 const categorySelect = document.getElementById("categorySelect");
