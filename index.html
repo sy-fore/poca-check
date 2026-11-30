@@ -29,7 +29,62 @@ h1{font-size:21px;letter-spacing:2px;margin:0}.sub{font-size:10px;color:var(--mu
 .card-info{padding:10px 2px 2px}.card-title{font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-meta{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:5px}.status{font-size:10px;color:var(--muted)}.status.owned{color:var(--green)}.qty{display:flex;align-items:center;gap:7px;background:#25252f;border-radius:8px;padding:3px}.qty button{border:0;background:transparent;color:#ddd;width:21px;height:21px;border-radius:5px}.qty button:hover{background:#41414e}.qty b{font-size:11px;min-width:12px;text-align:center}
 .empty{grid-column:1/-1;text-align:center;padding:50px 15px;color:var(--muted);border:1px dashed var(--line);border-radius:15px}
-.wishlist{margin-top:38px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.wish-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.wish-head h3{margin:0;font-size:17px}.wish-list{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.wish-chip{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);padding:7px 10px;border-radius:10px;font-size:11px}.wish-chip button{border:0;background:none;color:var(--pink);font-size:15px}
+.wishlist{margin-top:38px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.wish-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.wish-head h3{margin:0;font-size:17px}
+/* 위시리스트 목록 */
+.wish-list{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:10px;
+  margin-top:15px;
+}
+
+/* 포카 사진 + 이름 한 줄 */
+.wish-chip{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  padding:8px;
+  border-radius:10px;
+  font-size:12px;
+}
+
+/* 위시리스트 포카 사진 */
+.wish-thumb{
+  width:42px;
+  height:56px;
+  object-fit:cover;
+  border-radius:6px;
+  flex-shrink:0;
+}
+
+/* 포카 이름 */
+.wish-name{
+  flex:1;
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:12px;
+  font-weight:600;
+}
+
+/* 위시 해제 버튼 */
+.wish-chip button{
+  border:0;
+  background:none;
+  color:var(--pink);
+  font-size:17px;
+  flex-shrink:0;
+}
+
+@media(max-width:650px){
+  .wish-list{
+    grid-template-columns:repeat(2, 1fr);
+  }
+}
 footer{text-align:center;color:#666573;font-size:10px;margin-top:35px;letter-spacing:1px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:650px){.app{padding:20px 14px 40px}header{align-items:flex-start}.header-actions .ghost{display:none}.hero{padding:20px}.hero h2{font-size:21px}.hero-mark{font-size:34px}.stats{grid-template-columns:repeat(2,1fr);gap:9px}.stat{padding:13px}.stat-value{font-size:23px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.section-head{align-items:flex-start;flex-direction:column}.header-actions .primary{padding:9px 10px;font-size:12px}}
 </style>
@@ -6788,7 +6843,25 @@ function render(){
  return `<article class="card"><div class="photo"><img src="${c.src}" alt="${c.name} ${c.tags}" loading="lazy"><span class="number">${c.tags || c.category}</span><button class="wish-star ${s.wish?"on":""}" data-wish="${c.id}" title="위시리스트 ${s.wish?"해제":"추가"}">${s.wish?"♥":"♡"}</button></div><div class="card-info"><div class="card-title">${c.name}</div><div class="card-meta">${c.tags || c.category} · ${c.category}</div><div class="card-bottom"><span class="status ${s.qty>0?"owned":""}">${s.qty>0?"● 보유 중":"○ 미보유"}</span><div class="qty"><button data-change="-1" data-id="${c.id}" aria-label="수량 감소">−</button><b>${s.qty}</b><button data-change="1" data-id="${c.id}" aria-label="수량 증가">＋</button></div></div></div></article>`;
  }).join(""):'<div class="empty">조건에 맞는 포카가 없어요.</div>';
  const wishCards=cards.filter(c=>get(c.id).wish);
- document.getElementById("wishList").innerHTML=wishCards.length?wishCards.map(c=>`<span class="wish-chip">♥ ${c.name}<button data-remove="${c.id}" aria-label="위시 해제">×</button></span>`).join(""):'<span class="status">아직 추가한 위시 포카가 없어요.</span>';
+// 위시리스트에 포카 사진과 이름 표시
+document.getElementById("wishList").innerHTML =
+  wishCards.length
+  ? wishCards.map(c => `
+    <div class="wish-chip">
+      <img
+        class="wish-thumb"
+        src="${c.src}"
+        alt="${c.name}"
+        loading="lazy"
+      >
+      <span class="wish-name">${c.name}</span>
+      <button
+        data-remove="${c.id}"
+        aria-label="위시 해제"
+      >×</button>
+    </div>
+  `).join("")
+  : '<span class="status">아직 추가한 위시 포카가 없어요.</span>';
 }
 document.getElementById("cardGrid").addEventListener("click",e=>{
  const w=e.target.closest("[data-wish]");const b=e.target.closest("[data-change]");
