@@ -1,914 +1,72 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>포카 위시 · 교환 리스트 메이커</title>
-  <!-- 브라우저 탭 아이콘 -->
-<link rel="icon" type="image/png" href="icons/wishicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111116">
+<title>POCA CHECK | My Photocard Collection</title>
 <style>
-:root{--ink:#242424;--muted:#777;--line:#e8e5e1;--paper:#fff;--soft:#f7f5f2;--accent:#282828}
-*{box-sizing:border-box}body{margin:0;background:#f7f6f4;color:var(--ink);font-family:Inter,Pretendard,"Noto Sans KR",Arial,sans-serif}
-header{padding:28px max(22px,calc((100vw - 1240px)/2));background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
-.logo{font-weight:900;font-size:22px;letter-spacing:-1px}.logo span{font-size:12px;display:block;color:#888;font-weight:600;letter-spacing:1.5px;margin-top:4px}
-.header-note{font-size:13px;color:#777}
-main{max-width:1240px;margin:28px auto;padding:0 22px 48px;display:grid;grid-template-columns:370px minmax(0,1fr);gap:24px}
-.panel,.preview-panel{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
-h2{font-size:17px;margin:0 0 8px;letter-spacing:-.4px}p.help{font-size:12px;line-height:1.6;color:#85817d;margin:0 0 18px}
-.section{padding:18px 0;border-top:1px solid #f0eeeb}.section:first-of-type{border-top:0;padding-top:8px}
-label{display:block;font-size:12px;font-weight:750;margin:0 0 8px}
-input[type=text],input[type=search],select{width:100%;border:1px solid #dedbd6;border-radius:10px;padding:11px 12px;background:white;font:inherit;font-size:13px;outline:none}
-input:focus,select:focus{border-color:#888}
-.row{display:flex;gap:8px}.row>*{min-width:0;flex:1}
-button,.file-button{border:0;border-radius:10px;padding:11px 13px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:.15s}
-button.primary{background:#242424;color:white}button.secondary,.file-button{background:#f0eeeb;color:#333}button.ghost{background:white;border:1px solid #dedbd6;color:#444}button:hover,.file-button:hover{transform:translateY(-1px)}
-input[type=file]{display:none}
-.uploadbox{border:1.5px dashed #d4d0ca;background:#fbfaf8;border-radius:13px;padding:18px;text-align:center}
-.uploadbox strong{font-size:13px;display:block;margin:5px 0}.uploadbox small{font-size:11px;color:#888;line-height:1.5;display:block;margin-bottom:12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.chip{font-size:10px;padding:5px 8px;background:#f2f0ed;border-radius:99px;color:#625e59}
-.inventory-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.inventory-head small{font-size:11px;color:#888}
-
-.inventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:390px;overflow:auto;padding:2px}
-
-.item{border:1px solid #e8e5e1;border-radius:11px;padding:7px;position:relative;cursor:pointer;background:#fff;min-width:0}
-.item.selected{border:2px solid #292929;padding:6px;background:#faf9f7}.item img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#f2f0ed;border-radius:7px;display:block}
-.item .iname {
-  font-size: 10px;
-  font-weight: 800;
-  margin: 7px 1px 3px;
-  white-space: normal;
-  overflow: hidden;
-  text-overflow: unset;
-
-  /* 최대 2줄까지 자동 줄바꿈 */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-
-  line-height: 1.5;
-  word-break: keep-all;
-  min-height: 30px;
-}
-
-.item .itag{font-size:9px;color:#8a8580;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-  /*이미지저장금지*/
-.item img, .chosen-card img {
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-user-drag: none;
-  user-select: none;
-  pointer-events: none;
-}
-.checkmark{position:absolute;top:12px;right:12px;width:19px;height:19px;background:#252525;color:#fff;border-radius:50%;font-size:12px;display:none;text-align:center;line-height:19px}.item.selected .checkmark{display:block}
-.empty{padding:24px 8px;text-align:center;color:#999;font-size:12px;line-height:1.7;grid-column:1/-1}
-.preview-panel{padding:24px}.preview-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}.preview-top p{margin:5px 0 0;color:#888;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}
-.controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;background:#faf9f7;border:1px solid #eeece8;padding:13px;border-radius:12px;margin-bottom:18px}.controls .control{min-width:120px;flex:1}.controls label{margin-bottom:6px}.color-row{display:flex;gap:7px;align-items:center}.color-row input[type=color]{width:36px;height:36px;border:0;padding:0;background:none;cursor:pointer}
-.canvas-wrap{background:#f3f1ee;border-radius:14px;padding:18px;display:flex;justify-content:flex-start;align-items:flex-start;min-height:460px;overflow:auto}
-#artboard{
-  width:100%;
-  max-width:900px;
-  min-width:0;
-  min-height:660px;
-  height:auto;
-  aspect-ratio:auto;
-  background:#f4eee7;
-  color:#252525;
-  padding:5%;
-  box-shadow:0 5px 22px #0000000a;
-  display:flex;
-  flex-direction:column;
-  overflow:visible;
-  flex-shrink:1;
-}
-.art-head{border-bottom:1px solid currentColor;padding-bottom:16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.art-title {
-  font-size: clamp(20px,3vw,60px);
-  font-weight: 950;
-  letter-spacing: -1.8px;
-  line-height: 1;
-  white-space: nowrap;
-  max-width: 100%;
-}
-.art-sub{font-size:9px;letter-spacing:2px;font-weight:800;margin-top:9px;opacity:.65}.art-count{text-align:right;font-size:10px;line-height:1.7;font-weight:800}
-#chosenGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;align-items:start;flex:none;width:100%;min-height:120px}.trade-layout{display:none;grid-template-columns:minmax(0,1fr) 2px minmax(0,1fr);gap:14px;flex:1;min-height:120px}.trade-side{min-width:0}
-/*.trade-side h3{font-size:11px;margin:0 0 10px;text-align:center}*/
-.trade-side h3 {
-  font-size: 15px;
-  font-weight: 800;
-  margin: 0 0 15px;
-  text-align: center;
-}
-.trade-divider{background:#252525;min-height:100%}.trade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}.trade-grid .chosen-name{font-size:9px}.item .trade-actions{display:flex;gap:4px;margin-top:7px}.item .trade-actions button{flex:1;padding:6px 2px;font-size:9px;white-space:nowrap}.item .trade-actions button.active{background:#252525;color:white}.trade-mode #chosenGrid{display:none}.trade-mode .trade-layout{display:grid}.trade-mode #artTitle{font-size:clamp(18px,2.3vw,30px)}
-.chosen-card{min-width:0;width:100%}.chosen-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#ffffff66;border:1px solid #00000012}
-
-/* 포카 이름 */
-.chosen-name {
-  font-size: 8px;
-  font-weight: 800;
-  margin-top: 5px;
-  line-height: 1.4;
-  text-align: center;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-/* 포카 설명 */
-.chosen-tags {
-  font-size: 7px;
-  opacity: .65;
-  margin-top: 2px;
-  line-height: 1.3;
-  text-align: center;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.art-foot{border-top:1px solid currentColor;margin-top:16px;padding-top:10px;display:flex;justify-content:space-between;font-size:8px;letter-spacing:1px;font-weight:800;opacity:.7}
-.notice{font-size:11px;color:#8c8781;line-height:1.6;margin-top:14px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#252525;color:white;padding:12px 17px;border-radius:99px;font-size:12px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
-@media(max-width:850px){main{grid-template-columns:1fr}.inventory{grid-template-columns:repeat(4,minmax(0,1fr))}.canvas-wrap{min-height:300px}.header-note{display:none}}
-
-@media(max-width:480px){
-  header{
-    padding:16px;
-  }
-
-  .logo{
-    font-size:19px;
-  }
-
-  main{
-    width:100%;
-    padding:0 10px 30px;
-    margin:15px auto;
-    gap:14px;
-  }
-
-  .inventory{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-  }
-
-  .preview-panel,
-  .panel{
-    padding:14px;
-    min-width:0;
-  }
-
-  .preview-top{
-    display:block;
-  }
-
-  .actions{
-    margin-top:12px;
-  }
-
-  .canvas-wrap{
-    width:100%;
-    min-height:0;
-    padding:6px;
-    overflow-x:hidden;
-  }
-
-  #artboard{
-    width:100%;
-    min-width:0;
-    max-width:100%;
-    padding:16px;
-  }
-
-  #chosenGrid{
-    gap:7px;
-  }
-
-  .chosen-name{
-    font-size:8px;
-  }
-}
-  /* 사이트 화면에서 부제목과 카드 개수 숨기기 */
-.art-count {
-  display: none;
-}
-
-.art-sub {
-  display: none;
-}
-
-  .header-note {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
-  gap: 4px;
-  font-size: 12px;
-  color: #777;
-}
-
-.header-note span {
-  display: block;
-}
-
-  /* =========================
-   하단 제작자 영역
-========================= */
-
-.site-footer {
-  background: #fff;
-  border-top: 1px solid #e8e5e1;
-  padding: 35px 22px 20px;
-  margin-top: 20px;
-}
-
-.footer-inner {
-  max-width: 1240px;
-  margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
-  gap: 30px;
-}
-
-.footer-info {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.footer-label {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  color: #aaa;
-}
-
-.footer-info strong {
-  font-size: 14px;
-  font-weight: 800;
-  color: #333;
-}
-
-.footer-info p {
-  margin: 0;
-  font-size: 11px;
-  color: #999;
-}
-
-.footer-bottom {
-  max-width: 1240px;
-  margin: 25px auto 0;
-  padding-top: 15px;
-  border-top: 1px solid #f0eeeb;
-  display: flex;
-  justify-content: space-between;
-  font-size: 9px;
-  letter-spacing: .5px;
-  color: #aaa;
-}
-
-  @media (max-width: 480px) {
-
-  .site-footer {
-    padding: 25px 16px 18px;
-    margin-top: 10px;
-  }
-
-  .footer-inner {
-    flex-direction: column;
-    gap: 22px;
-  }
-
-  .footer-info strong {
-    font-size: 13px;
-  }
-
-  .footer-info p {
-    font-size: 10px;
-  }
-
-  .footer-bottom {
-    flex-direction: column;
-    gap: 7px;
-    font-size: 8px;
-  }
-  .creator-link {
-    font-size: 14px;
-    font-weight: 800;
-    color: #333;
-    text-decoration: none;
-    width: fit-content;
-    transition: color 0.2s;
-  }
-  
-  .creator-link:hover {
-    color: #999;
-    text-decoration: underline;
-  }
-}
-  
-/* =========================
-   모바일 미리보기 화면 수정
-========================= */
-@media (max-width: 480px) {
-
-  /* 미리보기 영역 */
-  .canvas-wrap {
-    width: 100%;
-    min-width: 0;
-    padding: 8px;
-    overflow-x: auto;
-    justify-content: center;
-    align-items: flex-start;
-  }
-
-  /* 실제 미리보기 판 */
-  #artboard {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    padding: 14px;
-    overflow: visible;
-  }
-
-  /* 제목 영역 */
-  .art-head {
-    width: 100%;
-    min-width: 0;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  /* 제목 글자 */
-  .art-title {
-    font-size: clamp(18px, 6vw, 30px);
-    letter-spacing: -1px;
-    line-height: 1.15;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    word-break: normal;
-  }
-
-  /* 포카 목록 */
-  #chosenGrid {
-    width: 100%;
-    min-width: 0;
-    gap: 7px;
-  }
-
-  /* 교환 리스트 */
-  .trade-layout {
-    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
-    gap: 7px;
-    min-width: 0;
-  }
-
-  .trade-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-  }
-
-  .trade-side {
-    min-width: 0;
-  }
-
-  /* 포카 이름 */
-  .chosen-name {
-    font-size: 8px;
-    overflow-wrap: anywhere;
-  }
-
-}
-
+:root{--bg:#101015;--panel:#191920;--panel2:#20202a;--line:#30303b;--text:#f4f3f7;--muted:#9998a6;--pink:#f18ab5;--pink2:#b85d89;--blue:#8fa8ff;--green:#8ed8b1;--yellow:#f0cc83}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Noto Sans KR",Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:1180px;margin:auto;padding:30px 24px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:30px}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#f4a4c6,#9c78e8);display:grid;place-items:center;color:#17131c;font-weight:900;font-size:20px}
+h1{font-size:21px;letter-spacing:2px;margin:0}.sub{font-size:10px;color:var(--muted);letter-spacing:2.2px;margin-top:4px}
+.header-actions{display:flex;gap:9px;align-items:center}.ghost,.primary,.tab,.filter,.small-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:10px 13px}.primary{background:var(--pink);border-color:var(--pink);color:#24121c;font-weight:800}.ghost:hover,.filter:hover,.small-btn:hover{border-color:var(--pink)}
+.hero{background:linear-gradient(110deg,#211b29,#191922 65%,#20202b);border:1px solid #38303f;border-radius:20px;padding:25px 27px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--pink);font-weight:800}.hero h2{font-size:26px;margin:9px 0 7px}.hero p{margin:0;color:var(--muted);font-size:13px}.hero-mark{font-size:48px;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:27px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px}.stat-label{font-size:12px;color:var(--muted)}.stat-value{font-size:27px;font-weight:800;margin-top:8px}.stat-value.pink{color:var(--pink)}.stat-value.blue{color:var(--blue)}.stat-value.green{color:var(--green)}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:14px}.section-head h3{font-size:18px;margin:0}.section-head p{color:var(--muted);font-size:12px;margin:5px 0 0}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}.search{flex:1;min-width:190px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 13px;outline:none}.search:focus{border-color:var(--pink)}select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:17px}.filter{font-size:12px;padding:8px 12px;color:var(--muted)}.filter.active{background:#392333;border-color:#9d5478;color:#ffc1dc}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:9px;min-width:0;transition:.18s}.card:hover{transform:translateY(-2px);border-color:#655064}.photo{aspect-ratio:3/4;border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:linear-gradient(145deg,#40304a,#242b42);color:#d9c6e8}
+.photo img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;background:#252530}.photo:before,.photo:after{display:none}.photo span{z-index:2;font-size:9px;letter-spacing:.3px;text-shadow:0 1px 5px #111;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photo .number{position:absolute;z-index:2;top:9px;left:9px;font-size:10px;background:#1119;padding:5px 7px;border-radius:6px}
+.wish-star{position:absolute;z-index:3;right:8px;top:7px;border:0;background:#111b;color:#fff;border-radius:50%;width:29px;height:29px;font-size:17px}.wish-star.on{color:#ff8fbd;background:#321b2a}
+.card-info{padding:10px 2px 2px}.card-title{font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-meta{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:5px}.status{font-size:10px;color:var(--muted)}.status.owned{color:var(--green)}.qty{display:flex;align-items:center;gap:7px;background:#25252f;border-radius:8px;padding:3px}.qty button{border:0;background:transparent;color:#ddd;width:21px;height:21px;border-radius:5px}.qty button:hover{background:#41414e}.qty b{font-size:11px;min-width:12px;text-align:center}
+.empty{grid-column:1/-1;text-align:center;padding:50px 15px;color:var(--muted);border:1px dashed var(--line);border-radius:15px}
+.wishlist{margin-top:38px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.wish-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.wish-head h3{margin:0;font-size:17px}.wish-list{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.wish-chip{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);padding:7px 10px;border-radius:10px;font-size:11px}.wish-chip button{border:0;background:none;color:var(--pink);font-size:15px}
+footer{text-align:center;color:#666573;font-size:10px;margin-top:35px;letter-spacing:1px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:650px){.app{padding:20px 14px 40px}header{align-items:flex-start}.header-actions .ghost{display:none}.hero{padding:20px}.hero h2{font-size:21px}.hero-mark{font-size:34px}.stats{grid-template-columns:repeat(2,1fr);gap:9px}.stat{padding:13px}.stat-value{font-size:23px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.section-head{align-items:flex-start;flex-direction:column}.header-actions .primary{padding:9px 10px;font-size:12px}}
 </style>
 </head>
 <body>
+<div class="app">
 <header>
-  <div class="logo">포카 위시 · 교환 리스트 메이커<span>POCA WISH · TRADE LIST MAKER</span></div>
+  <div class="brand"><div class="logo">P</div><div><h1>POCA CHECK</h1><div class="sub">MY PHOTOCARD COLLECTION</div></div></div>
+  <div class="header-actions"><button class="ghost" id="resetBtn">초기화</button><button class="primary" id="exportBtn">위시리스트 저장 ↗</button></div>
 </header>
-
-  
-<main>
-<aside class="panel">
-  <h2>포카 보관함</h2><p class="help">카테고리를 선택하거나 검색해 원하는 포카를 고른 뒤 리스트를 만들어 보세요.</p>
-  <div class="section">
-    <label for="category">전체 카테고리</label>
-    <select id="category">
-      <option value="all">전체</option>
-
-      <!-- 단체활동 카테고리 -->
-      <optgroup label="단체">
-      <option value="미스티크">미스티크</option>
-      <option value="더 포레스텔라">더 포레스텔라</option>
-      <option value="월드트리 앨범">월드트리 앨범</option>
-      <option value="월드트리 특전">월드트리 특전</option>
-      <option value="월드트리 엠디">월드트리 엠디</option>
-      <option value="월드트리 엘피">월드트리 엘피</option>
-      <option value="유토피아 앨범">유토피아 앨범</option>
-      <option value="유토피아 특전">유토피아 특전</option>
-      <option value="더라이트 엠디">더라이트 엠디</option>
-      <option value="쿨 엠디">쿨 엠디</option>
-      <option value="포레페 브이알">포레페 브이알</option>
-      <option value="언피니쉬드 앨범">언피니쉬드 앨범</option>
-      <option value="언피니쉬드 특전">언피니쉬드 특전</option>
-      <option value="엪엔엘 엠디">엪엔엘 엠디</option>
-      <option value="일루셔니스트 엠디">일루셔니스트 엠디</option>
-      <option value="에브리띵 앨범">에브리띵 앨범</option>
-      <option value="더웨이브 엠디">더웨이브 엠디</option>
-      <option value="더웨이브 앙콘 엠디">더웨이브 앙콘 엠디</option>
-      <option value="더웨이브 시네마">더웨이브 시네마</option>
-      <option value="더레거시 엠디">더레거시 엠디</option>
-      <option value="더레거시 앨범">더레거시 앨범</option>
-      <option value="더레거시 특전">더레거시 특전</option>
-      <option value="더레거시 심포니 엠디">더레거시 심포니 엠디</option>
-      <option value="더레거시 심포니 앙콘 엠디">더레거시 심포니 앙콘 엠디</option>
-
-      <optgroup label="기타 이벤트">
-      <option value="응원봉">응원봉</option>
-      <option value="포레시피 엠디">포레시피 엠디</option>
-      <option value="데뷔 7주년 카페 운명방정식">데뷔 7주년 카페 운명방정식</option>
-      <option value="카니버 콜라보">카니버 콜라보</option>
-      </optgroup>
-        
-      <optgroup label="더 로얄">
-      <option value="21-22 더 로얄 엠디">21-22 더 로얄 엠디</option>
-      <option value="21-22 더 로얄 디비디">21-22 더 로얄 디비디</option>
-      <option value="22-23 더 로얄">22-23 더 로얄</option>
-      </optgroup>
-
-      <optgroup label="숲별 멤버십 키트">
-      <option value="숲별 1기 키트">숲별 1기 키트</option>
-      <option value="숲별 2기 키트">숲별 2기 키트</option>
-      <option value="숲별 2.5기 키트">숲별 2.5기 키트</option>
-      <option value="숲별 3기 키트">숲별 3기 키트</option>
-      </optgroup>
-
-      <optgroup label="숲별 멤버십 키트">
-      <option value="2022 시그 포레스트">2022 시그 포레스트</option>
-      <option value="2022 시그 스텔라">2022 시그 스텔라</option>
-      <option value="2022 시그 구매 특전">2022 시그 구매 특전</option>
-      <option value="2023 시그">2023 시그</option>
-      <option value="2024-25 시그">2024-25 시그</option>
-      </optgroup>
-
-      <optgroup label="입장특전">
-      <option value="21-22 더 로얄">21-22 더 로얄</option>
-      <option value="일루셔니스트">일루셔니스트</option>
-      <option value="더웨이브">더웨이브</option>
-      <option value="엑스칼라">엑스칼라</option>
-      </optgroup>
-      
-      </optgroup>
-
-      <!-- 개인활동 카테고리: 추후 추가 -->
-      <optgroup label="개인">
-      
-        <optgroup label="배두훈">
-          <option value="마이디어">마이디어</option>
-          <option value="마이디어2">마이디어 vol.2</option>
-          <option value="틱틱붐 팝업">틱틱붐 팝업</option>
-        </optgroup>
-      
-        <optgroup label="강형호">
-          <option value="아이디피타">아이디피타</option>
-          <option value="비프리">비프리</option>
-          <option value="뉴노멀라이프">뉴노멀라이프</option>
-        </optgroup>
-      
-        <optgroup label="조민규">
-          <option value="뉴에이지">신세계 : 뉴에이지</option>
-          <option value="파라나">신세계 : 파라나</option>
-          <option value="모노드라마">모노드라마</option>
-          <option value="모노드라마 앙콘">모노드라마 앙콘</option>
-          <option value="가든브리즈">가든브리즈</option>
-          <option value="시티브리즈">시티브리즈</option>
-          <option value="스윗이스케이프 앨범">스윗이스케이프 앨범</option>
-          <option value="스윗이스케이프 특전">스윗이스케이프 특전</option>
-          <option value="2026 모노드라마">2026 모노드라마</option>
-        </optgroup>
-      
-        <optgroup label="고우림">
-          <option value="부티크">부티크</option>
-          <option value="000000 블랙">000000 블랙</option>
-          <option value="스트라이덱스">스트라이덱스</option>
-          <option value="레인포레스트">레인포레스트</option>
-          <option value="인투그린">2025 생일카페 인투그린</option>
-          <option value="베어스베이크샵">2026 생일카페 베어스베이크샵</option>
-          <option value="베어스베이크샵2">2026 생일 엠디 베어스베이크샵</option>
-        </optgroup>
-      </optgroup>
-    </select>
-  </div>
-  <div class="section">
-    <label for="search">포카 검색</label><input id="search" type="search" placeholder="예: 이름, 앨범, 활동">
-    <!-- <div class="chips"><span class="chip">이름</span><span class="chip">멤버</span><span class="chip">앨범</span><span class="chip">키워드</span></div> -->
-  </div>
-  <div class="section">
-    <div class="inventory-head"><label style="margin:0">포카 목록</label><small id="inventoryCount">0개</small></div>
-    
-    <div id="inventory" class="inventory"><div class="empty">포카 목록을 불러오는 중…</div></div>
-    <div class="row" style="margin-top:12px"><button class="secondary" id="selectVisible">검색 결과 전체 선택</button><button class="ghost" id="clearSelected">선택 해제</button></div>
-  </div>
-  <div class="section">
-    <label>선택한 포카</label><p class="help" id="selectedHelp" style="margin:0">포카를 선택하면 이곳에 선택 개수가 표시됩니다.</p>
-    <p class="notice">사이트에 준비된 포카 목록에서 선택할 수 있으며, 직접 이미지 등록은 지원하지 않습니다.</p>
-  </div>
-</aside>
-<section class="preview-panel">
-  <div class="preview-top"><div><h2>리스트 미리보기</h2><p>선택한 포카만 모아 단색 배경의 이미지로 만들어요.</p></div><div class="actions"><button class="secondary" id="resetLayout">선택 초기화</button><button class="primary" id="saveImage">PNG 이미지 저장 ↓</button></div></div>
-  
-<div class="controls">
-
-  <div class="control">
-    <label for="listType">리스트 종류</label>
-    <select id="listType">
-      <option value="wanted" selected>위시 리스트</option>
-      <option value="trade">교환 리스트</option>
-    </select>
-  </div>
-
-  <div class="control">
-    <label for="columns">배치</label>
-    <select id="columns">
-      <option value="1">1열</option>
-      <option value="2">2열</option>
-      <option value="3">3열</option>
-      <option value="4" selected>4열</option>
-      <option value="5">5열</option>
-      <option value="6">6열</option>
-      <option value="7">7열</option>
-      <option value="8">8열</option>
-      <option value="9">9열</option>
-      <option value="10">10열</option>
-      <option value="11">11열</option>
-      <option value="12">12열</option>
-      <option value="13">13열</option>
-      <option value="14">14열</option>
-      <option value="15">15열</option>
-    </select>
-  </div>
-
-  <div class="control">
-    <label for="bgColor">배경색</label>
-    <div class="color-row">
-      <input id="bgColor" type="color" value="#f4eee7">
-      <input id="bgHex" type="text" value="#F4EEE7"
-             maxlength="7" aria-label="배경 HEX 코드">
-    </div>
-  </div>
-
-<div class="control">
-    <label for="textColor">글자색</label>
-    <div class="color-row">
-      <input id="textColor" type="color" value="#252525">
-      <input id="textHex" type="text" value="#252525"
-             maxlength="7" aria-label="글자색 HEX 코드">
-    </div>
-  </div>
-  
-  
-
-  
-
-  <div class="control">
-    <label for="titleSize">
-      제목 크기 <span id="titleSizeValue">38px</span>
-    </label>
-    <input id="titleSize" type="range"
-           min="20" max="60" value="38">
-  </div>
-  
-  <div class="control">
-    <label for="customTitle">제목 입력</label>
-    <input id="customTitle" type="text"
-           placeholder="기본 제목 사용">
-  </div>
-  
-  
-
-
-</div>
-
-  <div class="canvas-wrap"><div id="artboard">
-    <div class="art-head"><div>
-      <div class="art-title" id="artTitle">WANTED<br>PHOTOCARDS</div>
-      <div class="art-sub" id="artSub">WANTED PHOTOCARDS · LOOKING FOR</div>
-    </div>
-    <div class="art-count"><span id="artCount">00</span><br>CARDS WANTED</div></div>
-    <div id="chosenGrid"><div class="empty">왼쪽 보관함에서 구하고 싶은 포카를 선택해 주세요.</div></div>
-    <div id="tradeLayout" class="trade-layout"><div class="trade-side">
-      <h3>가지고 있어요</h3>
-      <div id="ownedGrid" class="trade-grid"><div class="empty">보유한 포카를 선택해 주세요.</div></div></div><div class="trade-divider"></div>
-      <div class="trade-side">
-      <h3>찾고 있어요</h3><div id="wantedGrid" class="trade-grid"><div class="empty">원하는 포카를 선택해 주세요.</div></div></div></div>
-  </div></div>
-  <p class="notice">PNG 저장은 현재 미리보기 레이아웃을 고해상도 이미지로 내보냅니다. 이미지 원본은 수정되지 않으며, 저장된 리스트는 SNS 게시나 교환 글에 활용할 수 있어요.</p>
+<section class="hero">
+  <div><div class="eyebrow">COLLECT · CHECK · WISH</div><h2>나의 포카 컬렉션을 한눈에</h2><p>보유 수량을 체크하고, 갖고 싶은 포카는 위시리스트에 담아보세요.</p></div>
+  <div class="hero-mark">✦</div>
 </section>
-</main>
-
-  <!-- 하단 제작자 및 도움 주신 분 -->
-<footer class="site-footer">
-  <div class="footer-inner">
-
-    <div class="footer-info">
-      <span class="footer-label">CREATOR</span>
-            <a href="https://x.com/sy_fore?s=20"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="creator-link">
-        @sy_fore
-      </a>
-    </div>
-
-    <div class="footer-info thanks">
-      <span class="footer-label">SPECIAL THANKS</span>
-        <a href="https://x.com/live_in_fore?s=20"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="creator-link">
-          @live_in_fore
-        </a>
-      <p>사이트 제작에 도움을 주신 모든 분들께 감사드립니다.</p>
-    </div>
-
+<section class="stats">
+  <div class="stat"><div class="stat-label">전체 포카 종류</div><div class="stat-value" id="totalCount">12</div></div>
+  <div class="stat"><div class="stat-label">보유 포카 종류</div><div class="stat-value green" id="ownedCount">0</div></div>
+  <div class="stat"><div class="stat-label">총 보유 수량</div><div class="stat-value blue" id="ownedCopies">0</div></div>
+  <div class="stat"><div class="stat-label">위시리스트</div><div class="stat-value pink" id="wishCount">0</div></div>
+</section>
+<section>
+  <div class="section-head"><div><h3>PHOTOCARD COLLECTION</h3><p>포카를 체크하고 중복 수량까지 관리해 보세요.</p></div><div class="status" id="shownCount">12개 표시 중</div></div>
+  <div class="toolbar">
+    <input class="search" id="searchInput" placeholder="포카 이름 또는 앨범 검색..." aria-label="포카 검색">
+    <select id="categorySelect"><option value="all">전체 카테고리</option></select>
+    <select id="sortSelect"><option value="default">기본 순서</option><option value="name">이름순</option><option value="quantity">보유 수량순</option></select>
   </div>
-  
-</footer>
-<div class="toast" id="toast"></div>
+  <div class="filters" id="filters">
+    <button class="filter active" data-filter="all">전체</button><button class="filter" data-filter="owned">보유</button><button class="filter" data-filter="unowned">미보유</button><button class="filter" data-filter="wish">위시</button><button class="filter" data-filter="duplicate">중복 보유</button>
+  </div>
+  <div class="grid" id="cardGrid"></div>
+</section>
+<section class="wishlist">
+  <div class="wish-head"><div><h3>♥ MY WISHLIST</h3><div class="status" style="margin-top:5px">하트를 눌러 원하는 포카를 모아보세요.</div></div><span class="eyebrow" id="wishTotal">0 WISH</span></div>
+  <div class="wish-list" id="wishList"><span class="status">아직 추가한 위시 포카가 없어요.</span></div>
+</section>
+<footer>POCA CHECK · MY COLLECTION, MY WISH</footer>
+</div>
 <script>
-let cards=[], selected=new Set(), ownedCards=new Set(), wantedCards=new Set();
-const $=id=>document.getElementById(id);
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){
- const q=$('search').value.trim().toLowerCase();
- const category=$('category').value; const filtered=cards.filter(c=>(category==='all'||c.category===category)&&(c.name+' '+c.tags+' '+c.category).toLowerCase().includes(q));
- $('inventoryCount').textContent=`${filtered.length}개  / 전체 ${cards.length}개`;
- const inv=$('inventory');
- if(!filtered.length){inv.innerHTML=`<div class="empty">${cards.length?'검색 결과가 없어요. 다른 키워드로 검색해 보세요.':'포카 목록을 불러오는 중…'}</div>`}
- else inv.innerHTML=filtered.map(c=>`<div class="item ${selected.has(c.id)||ownedCards.has(c.id)||wantedCards.has(c.id)?'selected':''}" data-id="${c.id}" title="클릭하여 선택"><span class="checkmark">✓</span><img src="${c.src}" alt=""><div class="iname">${escapeHtml(c.name)}</div><div class="itag">${escapeHtml(c.tags||'키워드 없음')}</div><div class="trade-actions"><button type="button" data-owned="${c.id}" class="${ownedCards.has(c.id)?'active':''}">보유</button><button type="button" data-wanted="${c.id}" class="${wantedCards.has(c.id)?'active':''}">희망</button></div></div>`).join('');
- inv.querySelectorAll('.item').forEach(el=>el.addEventListener('click',e=>{if(e.target.closest('button'))return;const key=el.dataset.id;selected.has(key)?selected.delete(key):selected.add(key);render()}));
- inv.querySelectorAll('[data-owned]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const key=b.dataset.owned;ownedCards.has(key)?ownedCards.delete(key):ownedCards.add(key);wantedCards.delete(key);selected.add(key);render()}));
- inv.querySelectorAll('[data-wanted]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const key=b.dataset.wanted;wantedCards.has(key)?wantedCards.delete(key):wantedCards.add(key);ownedCards.delete(key);selected.add(key);render()}));
- 
- const chosen=cards.filter(c=>selected.has(c.id));const owned=cards.filter(c=>ownedCards.has(c.id)), wanted=cards.filter(c=>wantedCards.has(c.id));$('selectedHelp').textContent=$('listType').value==='trade'?`보유 ${owned.length}개 · 원하는 포카 ${wanted.length}개 선택됨`:`${chosen.length}개 선택됨 · 선택한 포카만 오른쪽 리스트에 표시됩니다.`;
- const isTrade=$('listType').value==='trade';document.body.classList.toggle('trade-mode',isTrade);$('artCount').textContent=String(isTrade?owned.length+wanted.length:chosen.length).padStart(2,'0');
- 
-// 기본 제목 및 부제목
-const defaultTitle = isTrade
-  ? 'TRADE PHOTOCARDS'
-  : 'WANTED PHOTOCARDS';
-
-
-
-// 사용자가 입력한 제목과 부제목
-const customTitle = $('customTitle').value.trim();
-
-
-// 미리보기 제목 적용
-if (customTitle) {
-  $('artTitle').textContent = customTitle;
-} else {
-  $('artTitle').innerHTML = defaultTitle;
-}
-
-
-
-// 제목 크기 및 글자색 적용
-const titleSize = Number($('titleSize').value);
-const textColor = $('textColor').value;
-
-$('titleSizeValue').textContent = titleSize + 'px';
-$('artTitle').style.fontSize = titleSize + 'px';
-
-$('artboard').style.color = textColor;
-$('artboard').style.background = $('bgColor').value;
-$('artTitle').style.color = textColor;
-$('textHex').value = textColor.toUpperCase();
-
-
-
-
- const columnCount=Math.max(1,Math.min(15,Number($('columns').value)||3));const grid=$('chosenGrid');grid.style.gridTemplateColumns=`repeat(${columnCount}, minmax(0, 1fr))`;grid.dataset.columns=String(columnCount);
-if(!chosen.length) {
-  grid.innerHTML = '<div class="empty">왼쪽 보관함에서 구하고 싶은 포카를 선택해 주세요.</div>';
-} else {
-  grid.innerHTML = chosen.map(c => `
-    <div class="chosen-card">
-      <img src="${c.src}" alt="">
-      <div class="chosen-name">${escapeHtml(c.name)}</div>
-    </div>
-  `).join('');
-}
- for(const [id,list] of [['ownedGrid',owned],['wantedGrid',wanted]]){const g=$(id);g.style.gridTemplateColumns=`repeat(${columnCount}, minmax(0, 1fr))`;g.innerHTML=list.length?list.map(c=>`<div class="chosen-card"><img src="${c.src}" alt=""><div class="chosen-name">${escapeHtml(c.name)}</div></div>`).join(''):'<div class="empty">포카를 선택해 주세요.</div>';}
- $('artboard').style.background=$('bgColor').value;$('bgHex').value=$('bgColor').value.toUpperCase();
-}
-// 제목 및 글자 꾸미기 변경 이벤트
-$('customTitle').addEventListener('input', render);
-$('titleSize').addEventListener('input', render);
-$('textColor').addEventListener('input', render);
-  
-$('selectVisible').addEventListener('click',()=>{const q=$('search').value.trim().toLowerCase(),cat=$('category').value;cards.filter(c=>(cat==='all'||c.category===cat)&&(c.name+' '+c.tags+' '+c.category).toLowerCase().includes(q)).forEach(c=>selected.add(c.id));render()});
-$('clearSelected').addEventListener('click',()=>{selected.clear();ownedCards.clear();wantedCards.clear();render()});
-$('resetLayout').addEventListener('click',()=>{selected.clear();ownedCards.clear();wantedCards.clear();render()});
-$('listType').addEventListener('change',render);$('columns').addEventListener('input',render);$('columns').addEventListener('change',render);
-$('bgColor').addEventListener('input',render);
-$('bgHex').addEventListener('change',()=>{let v=$('bgHex').value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){$('bgColor').value=v;render()}else toast('HEX 코드를 확인해 주세요.');});
-// 글자색 HEX 코드 직접 입력
-$('textHex').addEventListener('change', () => {
-  let v = $('textHex').value.trim();
-
-  if (!v.startsWith('#')) v = '#' + v;
-
-  if (/^#[0-9a-fA-F]{6}$/.test(v)) {
-    $('textColor').value = v;
-    render();
-  } else {
-    toast('HEX 코드를 확인해 주세요.');
-    $('textHex').value = $('textColor').value.toUpperCase();
-  }
-});
-  async function savePNG(){
- const button=$('saveImage');
- try {
-  const isTrade=$('listType').value==='trade';
-  const owned=cards.filter(c=>ownedCards.has(c.id));
-  const wanted=cards.filter(c=>wantedCards.has(c.id));
-  const chosen=isTrade?[...owned.map(c=>({...c,_side:'owned'})),...wanted.map(c=>({...c,_side:'wanted'}))]:cards.filter(c=>selected.has(c.id));
-  if(!chosen.length){toast('먼저 포카를 선택해 주세요.');return;}
-  button.disabled=true; const oldText=button.textContent; button.textContent='이미지 만드는 중…';
-  const cols=Math.max(1,Math.min(15,Number($('columns').value)||3));
-
-const W=1600, pad=70, gap=18, footH=60, nameH=30, top=pad;
-
-// 꾸미기 설정값 가져오기
-const titleFontSize = Number($('titleSize').value);
-const canvasTitleSize = Math.round(titleFontSize * 1.53);
-const textColor = $('textColor').value;
-
-// 제목 및 부제목
-const defaultTitle = isTrade
-  ? 'TRADE PHOTOCARDS'
-  : 'WANTED PHOTOCARDS';
-
-const customTitle = $('customTitle').value.trim();
-const titleLines = [customTitle || defaultTitle];
-
-
-
-
-// 제목 영역 높이 계산
-const titleLineHeight = canvasTitleSize * 1.05;
-const headH = Math.max(
-  95,
-  titleLines.length * titleLineHeight + 55
-);
-
-  const halfW=(W-2*pad-44)/2;
-  const tradeCardW=(halfW-gap*(cols-1))/cols;
-  const normalCardW=(W-2*pad-gap*(cols-1))/cols;
-  const cardW=isTrade?tradeCardW:normalCardW;
-  const imgH=cardW*4/3;
-  const leftRows=isTrade?Math.ceil(owned.length/cols):Math.ceil(chosen.length/cols);
-  const rightRows=isTrade?Math.ceil(wanted.length/cols):0;
-  const rows=isTrade?Math.max(leftRows,rightRows):leftRows;
-  const startY=top+headH+44;
-  /*const H=Math.max(900,startY+rows*(imgH+nameH+gap)+footH+pad);*/
-  const H = Math.max(500, startY + rows * (imgH + nameH + gap) - gap + pad);
-  const cv=document.createElement('canvas');cv.width=W;cv.height=Math.ceil(H);
-  const ctx=cv.getContext('2d'); if(!ctx) throw new Error('이미지 캔버스를 만들 수 없습니다.');
-  ctx.fillStyle=$('bgColor').value||'#f4eee7';ctx.fillRect(0,0,W,cv.height);
-
-  
-// 제목 출력
-ctx.fillStyle = textColor;
-ctx.font = `900 ${canvasTitleSize}px Arial,sans-serif`;
-ctx.textAlign = 'left';
-
-titleLines.forEach((line, i) => {
-  ctx.fillText(
-    line,
-    top,
-    top + canvasTitleSize + i * titleLineHeight,
-    W - 2 * pad - 220
-  );
-});
-
-
-
-  
-  /*ctx.font='800 18px Arial,sans-serif';
-  ctx.fillText(
-    isTrade?'HAVE ↔ WANT · PHOTOCARD EXCHANGE':'WANTED PHOTOCARDS · LOOKING FOR',
-    top,
-    top+title.length*57+5
-  );*/
-   
-  /*ctx.textAlign='right';ctx.font='800 23px Arial,sans-serif';ctx.fillText(String(chosen.length).padStart(2,'0'),W-pad,top+10);ctx.font='800 13px Arial,sans-serif';ctx.fillText('CARDS TOTAL',W-pad,top+42);ctx.textAlign='left';*/
-  ctx.strokeStyle=textColor;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pad,top+headH);ctx.lineTo(W-pad,top+headH);ctx.stroke();
-  /*if(isTrade){ctx.font='800 17px Arial,sans-serif';ctx.fillText('내가 보유한 포카',pad,startY-28);ctx.fillText('내가 원하는 포카',W/2+22,startY-28);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W/2,startY-30);ctx.lineTo(W/2,cv.height-pad-8);ctx.stroke();}*/
-  /*if(isTrade){
-    ctx.font='800 17px Arial,sans-serif';
-    
-    // 좌우 각각의 영역 중앙 X 좌표 계산
-    const halfW = (W - 2 * pad - 44) / 2;
-    const leftCenter = pad + halfW / 2;
-    const rightCenter = W / 2 + 22 + halfW / 2;
-    
-    // 텍스트를 정중앙 정렬로 출력
-    ctx.textAlign = 'center';
-    ctx.fillText('내가 보유한 포카', leftCenter, startY - 28);
-    ctx.fillText('내가 원하는 포카', rightCenter, startY - 28);
-    ctx.textAlign = 'left'; // 정렬 원상복구
-    
-    // 중앙 구분선 그리기
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    ctx.moveTo(W/2,startY-30);
-    ctx.lineTo(W/2,cv.height-pad-8);
-    ctx.stroke();
-  }*/
-   if(isTrade){
-    ctx.font='800 25px Arial,sans-serif';
-    
-    // 좌우 각각의 영역 중앙 X 좌표 계산
-    const halfW = (W - 2 * pad - 44) / 2;
-    const leftCenter = pad + halfW / 2;
-    const rightCenter = W / 2 + 22 + halfW / 2;
-    
-    // 텍스트를 정중앙 정렬 및 세로 정중앙 배치 (Y 좌표를 -22로 내려서 윗 선과의 여백 확보)
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('가지고 있어요', leftCenter, startY - 22);
-    ctx.fillText('찾고 있어요', rightCenter, startY - 22);
-    ctx.textAlign = 'left'; // 정렬 원상복구
-    ctx.textBaseline = 'alphabetic'; // 정렬 원상복구
-    
-    // 중앙 구분선 그리기
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    ctx.moveTo(W/2,startY-30);
-    ctx.lineTo(W/2,cv.height-pad-8);
-    ctx.stroke();
-  }
-   const loadImage=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('포카 이미지를 불러오지 못했습니다.'));img.src=src;});
-  async function drawCard(c,index,side){
-   const localIndex=isTrade?index:index;
-   const x=isTrade?(side==='owned'?pad+ (localIndex%cols)*(cardW+gap):W/2+22+(localIndex%cols)*(cardW+gap)):pad+(localIndex%cols)*(cardW+gap);
-   const y=startY+Math.floor(localIndex/cols)*(imgH+nameH+gap);
-   ctx.fillStyle='#ffffff55';ctx.fillRect(x,y,cardW,imgH);
-   const img=await loadImage(c.src);const ratio=Math.min(cardW/img.naturalWidth,imgH/img.naturalHeight),dw=img.naturalWidth*ratio,dh=img.naturalHeight*ratio;
-   ctx.drawImage(img,x+(cardW-dw)/2,y+(imgH-dh)/2,dw,dh);
-    ctx.strokeStyle='#00000025';ctx.strokeRect(x,y,cardW,imgH);
-   ctx.fillStyle=textColor;ctx.font=`800 ${Math.max(9,Math.min(15,cardW/9))}px Arial,sans-serif`;
-   ctx.textAlign='center';
-   ctx.textBaseline='top';
-   const words=(c.name||'').split(' ');
-   const lines=[];
-   let currentLine='';
-   words.forEach(word=>{
-     const testLine=currentLine?currentLine+' '+word:word;
-     if(ctx.measureText(testLine).width>cardW){
-       if(currentLine)lines.push(currentLine);
-       currentLine=word;
-     }else{
-       currentLine=testLine;
-     }
-   });
-   if(currentLine)lines.push(currentLine);
-   lines.forEach((line,i)=>{
-     ctx.fillText(line,x+cardW/2,y+imgH+7+i*17,cardW);
-   });
-   ctx.textAlign='left';
-   ctx.textBaseline='alphabetic';
-  }
-  if(isTrade){
-   for(let i=0;i<owned.length;i++) await drawCard(owned[i],i,'owned');
-   for(let i=0;i<wanted.length;i++) await drawCard(wanted[i],i,'wanted');
-  } else {for(let i=0;i<chosen.length;i++) await drawCard(chosen[i],i,'wanted');}
- /* const fy=cv.height-pad+4;ctx.strokeStyle='#252525';ctx.beginPath();ctx.moveTo(pad,fy-20);ctx.lineTo(W-pad,fy-20);ctx.stroke();ctx.globalAlpha=.7;ctx.font='800 13px Arial,sans-serif';ctx.fillText('POCA WANTED LIST',pad,fy);ctx.textAlign='right';ctx.fillText(new Date().toLocaleDateString('ko-KR'),W-pad,fy);ctx.textAlign='left';ctx.globalAlpha=1;*/
-  const blob=await new Promise((resolve,reject)=>cv.toBlob(b=>b?resolve(b):reject(new Error('PNG 변환에 실패했습니다. 브라우저에서 다시 시도해 주세요.')),'image/png'));
-  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=isTrade?'poca-trade-board.png':'poca-wanted-list.png';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('PNG 이미지 저장을 시작했어요.');
- } catch(err){console.error(err);toast('저장 실패: 페이지를 새로고침한 뒤 다시 시도해 주세요.');}
- finally {button.disabled=false;button.textContent='이미지 저장';}
-}
-$('saveImage').addEventListener('click',savePNG);
-  
-// 이미지 우클릭 방지
-document.addEventListener('contextmenu', function(e) {
-  if (e.target.tagName === 'IMG') {
-    e.preventDefault();
-  }
-});
-
-// =====================================
-// 내가 가진 포카 이미지 목록
-// =====================================
-
 const catalogue = [
 
   //미스티크
@@ -7591,28 +6749,71 @@ const catalogue = [
 // 이미지 목록을 사이트에 표시
 // =====================================
 
-// 포카 데이터 불러오기
-cards = catalogue.map(item => ({
+let cards = catalogue.map(item => ({
   id: item.id,
   name: item.name,
   category: item.category,
-  tags: item.tags,
+  tags: item.tags || '',
   src: item.image
 }));
-
-// 검색어 입력 즉시 검색
-$('search').addEventListener('input', () => {
-  render();
+let state=JSON.parse(localStorage.getItem("pocaCheckState")||"{}");
+let activeFilter="all";
+function get(id){return state[id]||{qty:0,wish:false}}
+function save(){localStorage.setItem("pocaCheckState",JSON.stringify(state));render()}
+function render(){
+ const owned=cards.filter(c=>get(c.id).qty>0).length;
+ const copies=cards.reduce((s,c)=>s+get(c.id).qty,0);
+ const wishes=cards.filter(c=>get(c.id).wish).length;
+ document.getElementById("totalCount").textContent=cards.length;
+ document.getElementById("ownedCount").textContent=owned;
+ document.getElementById("ownedCopies").textContent=copies;
+ document.getElementById("wishCount").textContent=wishes;
+ document.getElementById("wishTotal").textContent=wishes+" WISH";
+ const q=document.getElementById("searchInput").value.trim().toLowerCase();
+ const cat=document.getElementById("categorySelect").value;
+ let list=cards.filter(c=>{
+ const s=get(c.id),match=(c.name+" "+c.tags+" "+c.category).toLowerCase().includes(q);
+ return match&&(cat==="all"||c.category===cat)&&
+ (activeFilter==="all"||(activeFilter==="owned"&&s.qty>0)||(activeFilter==="unowned"&&s.qty===0)||(activeFilter==="wish"&&s.wish)||(activeFilter==="duplicate"&&s.qty>1));
+ });
+ const sort=document.getElementById("sortSelect").value;
+ if(sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+ if(sort==="quantity")list.sort((a,b)=>get(b.id).qty-get(a.id).qty);
+ document.getElementById("shownCount").textContent=list.length+"개 표시 중";
+ const grid=document.getElementById("cardGrid");
+ grid.innerHTML=list.length?list.map(c=>{
+ const s=get(c.id);
+ return `<article class="card"><div class="photo"><img src="${c.src}" alt="${c.name} ${c.tags}" loading="lazy"><span class="number">${c.tags || c.category}</span><button class="wish-star ${s.wish?"on":""}" data-wish="${c.id}" title="위시리스트 ${s.wish?"해제":"추가"}">${s.wish?"♥":"♡"}</button></div><div class="card-info"><div class="card-title">${c.name}</div><div class="card-meta">${c.tags || c.category} · ${c.category}</div><div class="card-bottom"><span class="status ${s.qty>0?"owned":""}">${s.qty>0?"● 보유 중":"○ 미보유"}</span><div class="qty"><button data-change="-1" data-id="${c.id}" aria-label="수량 감소">−</button><b>${s.qty}</b><button data-change="1" data-id="${c.id}" aria-label="수량 증가">＋</button></div></div></div></article>`;
+ }).join(""):'<div class="empty">조건에 맞는 포카가 없어요.</div>';
+ const wishCards=cards.filter(c=>get(c.id).wish);
+ document.getElementById("wishList").innerHTML=wishCards.length?wishCards.map(c=>`<span class="wish-chip">♥ ${c.name}<button data-remove="${c.id}" aria-label="위시 해제">×</button></span>`).join(""):'<span class="status">아직 추가한 위시 포카가 없어요.</span>';
+}
+document.getElementById("cardGrid").addEventListener("click",e=>{
+ const w=e.target.closest("[data-wish]");const b=e.target.closest("[data-change]");
+ if(w){const id=w.dataset.wish;const s=get(id);state[id]={...s,wish:!s.wish};save()}
+ if(b){const id=b.dataset.id;const s=get(id);state[id]={...s,qty:Math.max(0,s.qty+Number(b.dataset.change))};save()}
 });
-
-// 카테고리 변경 즉시 필터링
-$('category').addEventListener('change', () => {
-  render();
+document.getElementById("wishList").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(b){const id=b.dataset.remove;state[id]={...get(id),wish:false};save()}});
+document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
+["searchInput","categorySelect","sortSelect"].forEach(id=>document.getElementById(id).addEventListener(id==="searchInput"?"input":"change",render));
+document.getElementById("resetBtn").addEventListener("click",()=>{if(confirm("보유 수량과 위시리스트를 모두 초기화할까요?")){state={};save()}});
+document.getElementById("exportBtn").addEventListener("click",()=>{
+ const wished=cards.filter(c=>get(c.id).wish);
+ if(!wished.length){alert("먼저 하트 버튼을 눌러 위시 포카를 추가해 주세요.");return}
+ const win=window.open("","_blank");
+ const rows=wished.map(c=>`<div class="item"><img class="thumb" src="${c.src}" alt=""><div><b>${c.name}</b><small>${c.tags || ""} · ${c.category}</small></div></div>`).join("");
+ win.document.write(`<!doctype html><html lang="ko"><meta charset="utf-8"><title>MY WISHLIST</title><style>body{font-family:Arial,sans-serif;background:#111116;color:#f5f3f7;padding:35px}.wrap{max-width:800px;margin:auto}h1{letter-spacing:3px;color:#f18ab5}.desc{color:#aaa}.items{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:25px}.item{background:#20202a;border:1px solid #393943;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.thumb{width:54px;height:72px;object-fit:contain;background:#292936;border-radius:6px}.item small{display:block;color:#aaa;margin-top:6px;font-size:10px}@media print{body{background:#fff;color:#111}.item{background:#fff;border-color:#ccc}.desc,.item small{color:#555}}</style><div class="wrap"><h1>WANTED PHOTOCARDS</h1><p class="desc">MY WISHLIST · ${wished.length} CARDS</p><div class="items">${rows}</div></div><script>window.onload=()=>window.print()<\/script></html>`);
+ win.document.close();
 });
-
-// 처음 화면 표시
+// 원본 포카 코드에 등록된 실제 카테고리를 자동으로 구성
+const categorySelect = document.getElementById("categorySelect");
+[...new Set(cards.map(card => card.category).filter(Boolean))].forEach(category => {
+  const option = document.createElement("option");
+  option.value = category;
+  option.textContent = category;
+  categorySelect.appendChild(option);
+});
 render();
-
 </script>
 </body>
 </html>
