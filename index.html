@@ -7186,149 +7186,22 @@ document.getElementById("cardGrid").addEventListener("click",e=>{
 document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
 ["searchInput","categorySelect","sortSelect"].forEach(id=>document.getElementById(id).addEventListener(id==="searchInput"?"input":"change",render));
 document.getElementById("resetBtn").addEventListener("click",()=>{if(confirm("보유 수량과 위시리스트를 모두 초기화할까요?")){state={};save()}});
-// 위시리스트를 PNG 이미지로 저장
-document.getElementById("exportBtn").addEventListener("click", async () => {
-  const wished = cards.filter(c => get(c.id).wish);
+// 위시리스트를 LISTMAKER로 전달
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const wishedIds = cards.filter(c => get(c.id).wish).map(c => c.id);
 
-  if (!wished.length) {
+  if (!wishedIds.length) {
     alert("먼저 하트 버튼을 눌러 위시 포카를 추가해 주세요.");
     return;
   }
-// 위시리스트 미리보기
-const wishModal = document.getElementById("wishModal");
-const wishPreviewGrid = document.getElementById("wishPreviewGrid");
 
-function openWishPreview() {
-  const wished = cards.filter(c => get(c.id).wish);
+  // 같은 사이트(같은 도메인)의 listmaker.html에서 선택 상태를 불러옵니다.
+  localStorage.setItem("pocaCheckToListmaker", JSON.stringify({
+    ids: wishedIds,
+    createdAt: Date.now()
+  }));
 
-  document.getElementById("wishPreviewCount").textContent =
-    `${wished.length} CARDS`;
-
-  if (!wished.length) {
-    wishPreviewGrid.innerHTML =
-      '<div class="wish-preview-empty">아직 위시리스트에 담긴 포카가 없어요.<br>원하는 포카의 하트를 눌러 추가해 주세요.</div>';
-
-    document.getElementById("saveWishImage").disabled = true;
-  } else {
-    wishPreviewGrid.innerHTML = wished.map(c => `
-      <article class="wish-preview-card">
-        <img src="${c.src}" alt="${c.name} ${c.tags}">
-        <div class="wish-preview-name">
-          ${c.name}${c.tags ? ` · ${c.tags}` : ''}
-        </div>
-      </article>
-    `).join("");
-
-    document.getElementById("saveWishImage").disabled = false;
-  }
-
-  wishModal.classList.add("open");
-  wishModal.setAttribute("aria-hidden", "false");
-}
-
-// 미리보기 닫기
-function closeWishPreview() {
-  wishModal.classList.remove("open");
-  wishModal.setAttribute("aria-hidden", "true");
-}
-
-// 버튼 연결
-document.getElementById("exportBtn")
-  .addEventListener("click", openWishPreview);
-
-document.getElementById("closeWishPreview")
-  .addEventListener("click", closeWishPreview);
-
-// 바깥 영역 클릭 시 닫기
-wishModal.addEventListener("click", e => {
-  if (e.target === wishModal) closeWishPreview();
-});
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-
-  // 이미지 크기 설정
-  const cols = 4;
-  const cardW = 250;
-  const cardH = 340;
-  const gap = 24;
-  const margin = 60;
-  const rows = Math.ceil(wished.length / cols);
-
-  canvas.width = margin * 2 + cols * cardW + (cols - 1) * gap;
-  canvas.height = 250 + rows * (cardH + gap) + margin;
-
-  // 배경
-  ctx.fillStyle = "#111116";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  // 제목
-  ctx.fillStyle = "#f18ab5";
-  ctx.font = "bold 42px Arial";
-  ctx.fillText("WANTED PHOTOCARDS", margin, 100);
-
-  ctx.fillStyle = "#aaaaaa";
-  ctx.font = "20px Arial";
-  ctx.fillText(`MY WISHLIST · ${wished.length} CARDS`, margin, 145);
-
-  // 포카 이미지 불러오기
-  for (let i = 0; i < wished.length; i++) {
-    const c = wished[i];
-    const x = margin + (i % cols) * (cardW + gap);
-    const y = 200 + Math.floor(i / cols) * (cardH + gap);
-
-    // 카드 배경
-    ctx.fillStyle = "#20202a";
-    ctx.fillRect(x, y, cardW, cardH);
-
-    // 포카 이미지
-    const img = new Image();
-
-    try {
-      img.src = c.src;
-      await img.decode();
-
-      const maxW = 210;
-      const maxH = 255;
-      const ratio = Math.min(maxW / img.width, maxH / img.height);
-      const imgW = img.width * ratio;
-      const imgH = img.height * ratio;
-
-      ctx.drawImage(
-        img,
-        x + (cardW - imgW) / 2,
-        y + 15,
-        imgW,
-        imgH
-      );
-    } catch (error) {
-      console.warn("이미지를 불러오지 못했습니다:", c.src);
-    }
-
-    // 포카 이름
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 17px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText(c.name, x + cardW / 2, y + 305, cardW - 20);
-
-    ctx.textAlign = "left";
-  }
-
-  // PNG 다운로드
-  canvas.toBlob(blob => {
-    if (!blob) {
-      alert("이미지 저장에 실패했습니다.");
-      return;
-    }
-
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-
-    a.href = url;
-    a.download = "MY_WISHLIST.png";
-    a.click();
-
-    URL.revokeObjectURL(url);
-  }, "image/png");
+  window.location.href = "listmaker.html";
 });
 
 render();
