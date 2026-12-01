@@ -7055,14 +7055,7 @@ document.getElementById("exportBtn").addEventListener("click", async () => {
     URL.revokeObjectURL(url);
   }, "image/png");
 });
-// 원본 포카 코드에 등록된 실제 카테고리를 자동으로 구성
-const categorySelect = document.getElementById("categorySelect");
-[...new Set(cards.map(card => card.category).filter(Boolean))].forEach(category => {
-  const option = document.createElement("option");
-  option.value = category;
-  option.textContent = category;
-  categorySelect.appendChild(option);
-});
+
 render();
 </script>
     <script>
