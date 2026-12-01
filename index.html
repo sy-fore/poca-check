@@ -13,7 +13,23 @@
 button,input,select{font:inherit}button{cursor:pointer}
 .app{max-width:1180px;margin:auto;padding:30px 24px 60px}
 header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:30px}
-.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#f4a4c6,#9c78e8);display:grid;place-items:center;color:#17131c;font-weight:900;font-size:20px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+
+.logo img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
 h1{font-size:21px;letter-spacing:2px;margin:0}.sub{font-size:10px;color:var(--muted);letter-spacing:2.2px;margin-top:4px}
 .header-actions{display:flex;gap:9px;align-items:center}.ghost,.primary,.tab,.filter,.small-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:10px 13px}.primary{background:var(--pink);border-color:var(--pink);color:#24121c;font-weight:800}.ghost:hover,.filter:hover,.small-btn:hover{border-color:var(--pink)}
 .hero{background:linear-gradient(110deg,#211b29,#191922 65%,#20202b);border:1px solid #38303f;border-radius:20px;padding:25px 27px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:20px}
@@ -195,7 +211,11 @@ footer{text-align:center;color:#666573;font-size:10px;margin-top:35px;letter-spa
 <body>
 <div class="app">
 <header>
-  <div class="brand"><div class="logo">P</div><div><h1>POCA CHECK</h1><div class="sub">MY PHOTOCARD COLLECTION</div></div></div>
+  <div class="brand">
+    <div class="logo">
+  <img src="img/logo.png" alt="POCA CHECK 로고">
+</div>
+  <div><h1>POCA CHECK</h1><div class="sub">MY PHOTOCARD COLLECTION</div></div></div>
   <div class="header-actions"><button class="ghost" id="resetBtn">초기화</button><button class="primary" id="exportBtn">위시리스트 보기 ↗</button></div>
 </header>
 <section class="hero">
