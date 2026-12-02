@@ -7272,7 +7272,53 @@ let cards = catalogue.map(item => ({
 let state=JSON.parse(localStorage.getItem("pocaCheckState")||"{}");
 let activeFilter="all";
 function get(id){return state[id]||{qty:0,wish:false}}
-function save(){localStorage.setItem("pocaCheckState",JSON.stringify(state));render()}
+function save(){
+  localStorage.setItem("pocaCheckState", JSON.stringify(state));
+
+  // 보유 상태와 수량만 화면에 반영
+  document.querySelectorAll(".photo[data-photo]").forEach(photo => {
+    const id = photo.dataset.photo;
+    const s = get(id);
+
+    photo.classList.toggle("is-owned", s.qty > 0);
+
+    const card = photo.closest(".card");
+    if (!card) return;
+
+    const status = card.querySelector(".status");
+    const qty = card.querySelector(".qty b");
+    const wish = photo.querySelector("[data-wish]");
+
+    if (status) {
+      status.textContent = s.qty > 0 ? "● 보유 중" : "○ 미보유";
+      status.classList.toggle("owned", s.qty > 0);
+    }
+
+    if (qty) qty.textContent = s.qty;
+
+    if (wish) {
+      wish.classList.toggle("on", s.wish);
+      wish.textContent = s.wish ? "♥" : "♡";
+      wish.title = `위시리스트 ${s.wish ? "해제" : "추가"}`;
+    }
+  });
+
+  // 상단 통계 업데이트
+  document.getElementById("ownedCount").textContent =
+    cards.filter(c => get(c.id).qty > 0).length;
+
+  document.getElementById("unownedCount").textContent =
+    cards.filter(c => get(c.id).qty === 0).length;
+
+  document.getElementById("ownedCopies").textContent =
+    cards.reduce((sum, c) => sum + get(c.id).qty, 0);
+
+  document.getElementById("wishCount").textContent =
+    cards.filter(c => get(c.id).wish).length;
+
+  // 필터 사용 중에는 목록을 다시 정렬
+  if (activeFilter !== "all") render();
+}
 function render(){
   const owned=cards.filter(c=>get(c.id).qty>0).length;
   const unowned=cards.filter(c=>get(c.id).qty===0).length;
