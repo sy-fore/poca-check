@@ -356,6 +356,21 @@ footer{text-align:center;color:#666573;font-size:10px;margin-top:35px;letter-spa
   width:max-content;
   max-width:calc(100vw - 40px);
 }
+    /* 보유 완료 시 포카 사진 전체를 살짝 어둡게 */
+.photo.is-owned .owned-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.15);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 도장은 어두워지지 않고 위에 표시 */
+.photo.is-owned .owned-overlay img.owned-stamp {
+  position: absolute !important;
+  z-index: 2 !important;
+}
 </style>
 </head>
 <body>
