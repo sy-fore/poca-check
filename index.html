@@ -79,6 +79,31 @@ h1{font-size:21px;letter-spacing:2px;margin:0}.sub{font-size:10px;color:var(--mu
     
 .photo .number{position:absolute;z-index:2;top:9px;left:9px;font-size:10px;background:#1119;padding:5px 7px;border-radius:6px}
 .wish-star{position:absolute;z-index:3;right:8px;top:7px;border:0;background:#111b;color:#fff;border-radius:50%;width:29px;height:29px;font-size:17px}.wish-star.on{color:#ff8fbd;background:#321b2a}
+/* 포카 앞면 / 뒷면 전환 버튼 */
+.side-toggle {
+  position: absolute;
+  z-index: 6;
+  left: 8px;
+  bottom: 8px;
+
+  padding: 6px 10px;
+  border: 1px solid #ffffff35;
+  border-radius: 7px;
+
+  background: #171720dd;
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+
+  transition: background 0.2s, color 0.2s;
+}
+
+.side-toggle:hover {
+  background: #f18ab5;
+  color: #171720;
+}
 .card-info{padding:10px 2px 2px}.card-title{font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-meta{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:5px}.status{font-size:10px;color:var(--muted)}.status.owned{color:var(--green)}.qty{display:flex;align-items:center;gap:7px;background:#25252f;border-radius:8px;padding:3px}.qty button{border:0;background:transparent;color:#ddd;width:21px;height:21px;border-radius:5px}.qty button:hover{background:#41414e}.qty b{font-size:11px;min-width:12px;text-align:center}
 .empty{grid-column:1/-1;text-align:center;padding:50px 15px;color:var(--muted);border:1px dashed var(--line);border-radius:15px}
@@ -7298,11 +7323,19 @@ let cards = catalogue.map(item => ({
   name: item.name,
   category: item.category,
   tags: item.tags || '',
-  src: item.image
+  src: item.image,
+  backSrc: item.image.replace(/(\.[^/.]+)$/i, "-back$1")
 }));
 let state=JSON.parse(localStorage.getItem("pocaCheckState")||"{}");
 let activeFilter="all";
-function get(id){return state[id]||{qty:0,wish:false}}
+function get(id){
+  return {
+    qty: 0,
+    wish: false,
+    side: "front",
+    ...(state[id] || {})
+  };
+}
 function save(){
   localStorage.setItem("pocaCheckState", JSON.stringify(state));
 
@@ -7377,7 +7410,21 @@ function render(){
  const s=get(c.id);
  return `<article class="card">
 <div class="photo ${s.qty>0?"is-owned":""}" data-photo="${c.id}">
-<img src="${c.src}" alt="${c.name} ${c.tags}" loading="lazy">
+<img
+  src="${s.side === "back" ? c.backSrc : c.src}"
+  data-front="${c.src}"
+  data-back="${c.backSrc}"
+  alt="${c.name} ${c.tags}"
+  loading="lazy"
+>
+
+<button
+  type="button"
+  class="side-toggle"
+  data-side-toggle="${c.id}"
+>
+  ${s.side === "back" ? "앞면 보기" : "뒷면 보기"}
+</button>
 <div class="owned-overlay">
   <img class="owned-stamp" src="icons/forestamp.png" alt="완료">
 </div>
@@ -7400,9 +7447,38 @@ function render(){
  }).join(""):'<div class="empty">조건에 맞는 포카가 없어요.</div>';
 }
 document.getElementById("cardGrid").addEventListener("click",e=>{
+ const flip=e.target.closest("[data-side-toggle]");
  const w=e.target.closest("[data-wish]");
  const b=e.target.closest("[data-change]");
  const p=e.target.closest("[data-photo]");
+
+ // 앞면 / 뒷면 전환
+ if(flip){
+   e.stopPropagation();
+
+   const id=flip.dataset.sideToggle;
+   const s=get(id);
+
+   state[id]={
+     ...s,
+     side:s.side==="back"?"front":"back"
+   };
+
+   localStorage.setItem("pocaCheckState",JSON.stringify(state));
+
+   const photo=flip.closest(".photo");
+   const img=photo.querySelector("img");
+
+   img.src=state[id].side==="back"
+     ? img.dataset.back
+     : img.dataset.front;
+
+   flip.textContent=state[id].side==="back"
+     ? "앞면 보기"
+     : "뒷면 보기";
+
+   return;
+ }
 
  // 위시리스트 버튼은 기존 기능 유지
  if(w){
