@@ -43,25 +43,36 @@ h1{font-size:21px;letter-spacing:2px;margin:0}.sub{font-size:10px;color:var(--mu
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:9px;min-width:0;}.card:hover{transform:translateY(-2px);border-color:#655064}.photo{aspect-ratio:3/4;border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:linear-gradient(145deg,#40304a,#242b42);color:#d9c6e8}
 .photo img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;background:#252530}.photo:before,.photo:after{display:none}.photo span{z-index:2;font-size:9px;letter-spacing:.3px;text-shadow:0 1px 5px #111;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 보유 완료 표시 */
-.owned-overlay{
-  position:absolute;
-  inset:0;
-  z-index:2;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  background:rgba(0,0,0,0.35) !important;
+/* 보유 완료 도장 위치 */
+.owned-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  display: none;
+  background: transparent !important;
+  z-index: 2;
+  pointer-events: none;
 }
 
-.photo.is-owned .owned-overlay{
-  display:flex;
+.photo.is-owned .owned-overlay {
+  display: block !important;
+  background: transparent !important;
 }
 
-.owned-stamp{
-  width:80px;
-  height:80px;
-  object-fit:contain;
-  transform:none;
+/* 도장을 포카 사진 오른쪽 아래에 고정 */
+.photo .owned-stamp {
+  position: absolute !important;
+  width: 80px !important;
+  height: 80px !important;
+
+  right: 8px !important;
+  bottom: 8px !important;
+  left: auto !important;
+  top: auto !important;
+
+  object-fit: contain !important;
+  background: transparent !important;
+  transform: none !important;
+  z-index: 3;
 }
     
 .photo .number{position:absolute;z-index:2;top:9px;left:9px;font-size:10px;background:#1119;padding:5px 7px;border-radius:6px}
