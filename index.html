@@ -7322,7 +7322,9 @@ let cards = catalogue.map(item => ({
   category: item.category,
   tags: item.tags || '',
   src: item.image,
-  backSrc: item.image.replace(/(\.[^/.]+)$/i, "-back$1")
+  backSrc: item.image
+  .replace(/^img\//, "back/")
+  .replace(/(\.[^/.]+)$/i, "-back$1")
 }));
 let state=JSON.parse(localStorage.getItem("pocaCheckState")||"{}");
 let activeFilter="all";
