@@ -104,6 +104,50 @@ h1{font-size:21px;letter-spacing:2px;margin:0}.sub{font-size:10px;color:var(--mu
   background: #f18ab5;
   color: #171720;
 }
+    /* 포카 3D 뒤집기 효과 */
+.photo {
+  perspective: 1000px;
+}
+
+.photo .flip-inner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.photo.is-back .flip-inner {
+  transform: rotateY(180deg);
+}
+
+.photo .flip-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.photo .flip-front {
+  transform: rotateY(0deg);
+}
+
+.photo .flip-back {
+  transform: rotateY(180deg);
+}
+
+.photo .flip-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: absolute;
+  inset: 0;
+  background: #252530;
+}
 .card-info{padding:10px 2px 2px}.card-title{font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-meta{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:5px}.status{font-size:10px;color:var(--muted)}.status.owned{color:var(--green)}.qty{display:flex;align-items:center;gap:7px;background:#25252f;border-radius:8px;padding:3px}.qty button{border:0;background:transparent;color:#ddd;width:21px;height:21px;border-radius:5px}.qty button:hover{background:#41414e}.qty b{font-size:11px;min-width:12px;text-align:center}
 .empty{grid-column:1/-1;text-align:center;padding:50px 15px;color:var(--muted);border:1px dashed var(--line);border-radius:15px}
@@ -7531,14 +7575,26 @@ function render(){
  grid.innerHTML=list.length?list.map(c=>{
  const s=get(c.id);
  return `<article class="card">
-<div class="photo ${s.qty>0?"is-owned":""}" data-photo="${c.id}">
-<img
-  src="${s.side === "back" ? c.backSrc : c.src}"
-  data-front="${c.src}"
-  data-back="${c.backSrc}"
-  alt="${c.name} ${c.tags}"
-  loading="lazy"
->
+<div class="photo ${s.qty>0?"is-owned":""} ${s.side === "back" ? "is-back" : ""}" data-photo="${c.id}">
+<div class="flip-inner">
+
+  <div class="flip-face flip-front">
+    <img
+      src="${c.src}"
+      alt="${c.name} 앞면"
+      loading="lazy"
+    >
+  </div>
+
+  <div class="flip-face flip-back">
+    <img
+      src="${c.backSrc}"
+      alt="${c.name} 뒷면"
+      loading="lazy"
+    >
+  </div>
+
+</div>
 
 <button
   type="button"
@@ -7588,16 +7644,16 @@ document.getElementById("cardGrid").addEventListener("click",e=>{
 
    localStorage.setItem("pocaCheckState",JSON.stringify(state));
 
-   const photo=flip.closest(".photo");
-   const img=photo.querySelector("img");
+   const photo = flip.closest(".photo");
 
-   img.src=state[id].side==="back"
-     ? img.dataset.back
-     : img.dataset.front;
+photo.classList.toggle(
+  "is-back",
+  state[id].side === "back"
+);
 
-   flip.textContent=state[id].side==="back"
-     ? "앞면 보기"
-     : "뒷면 보기";
+flip.textContent = state[id].side === "back"
+  ? "앞면 보기"
+  : "뒷면 보기";
 
    return;
  }
