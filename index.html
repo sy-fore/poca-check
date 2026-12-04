@@ -416,7 +416,8 @@ footer{text-align:center;color:#666573;font-size:10px;margin-top:35px;letter-spa
 
   /* 전체 카테고리와 기본 정렬을 각각 절반으로 */
   .toolbar #categorySelect,
-  .toolbar #sortSelect {
+  .toolbar #sortSelect,
+  .toolbar #stampSelect {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -577,6 +578,13 @@ footer{text-align:center;color:#666573;font-size:10px;margin-top:35px;letter-spa
     
     <select id="sortSelect"><option value="default">기본</option><option value="name">이름순</option><option value="quantity">보유 수량순</option></select>
   </div>
+    <select id="stampSelect">
+  <option value="icons/icons/forestamp.png">기본 도장</option>
+  <option value="icons/icons/doohoon.png">듄끼</option>
+  <option value="icons/icons/hyungho.png">형아리</option>
+  <option value="icons/icons/mingue.png">밍냥이</option>
+  <option value="icons/icons/woorim.png">우람이</option>
+</select>
   <div class="filters" id="filters">
     <button class="filter active" data-filter="all">전체</button><button class="filter" data-filter="owned">보유</button><button class="filter" data-filter="unowned">미보유</button><button class="filter" data-filter="wish">위시</button><button class="filter" data-filter="duplicate">중복 보유</button>
   </div>
@@ -7328,6 +7336,10 @@ let cards = catalogue.map(item => ({
 }));
 let state=JSON.parse(localStorage.getItem("pocaCheckState")||"{}");
 let activeFilter="all";
+    // 선택한 도장 저장
+let selectedStamp =
+  localStorage.getItem("pocaSelectedStamp") ||
+  "icons/stamps/forestamp.png";
 function get(id){
   return {
     qty: 0,
@@ -7426,7 +7438,7 @@ function render(){
   ${s.side === "back" ? "앞면 보기" : "뒷면 보기"}
 </button>
 <div class="owned-overlay">
-  <img class="owned-stamp" src="icons/forestamp.png" alt="완료">
+  <img class="owned-stamp" src="${selectedStamp}" alt="완료">
 </div>
 <span class="number">${c.tags || c.category}</span>
 <button class="wish-star ${s.wish?"on":""}" data-wish="${c.id}" title="위시리스트 ${s.wish?"해제":"추가"}">${s.wish?"♥":"♡"}</button>
@@ -7526,7 +7538,24 @@ document.getElementById("exportBtn").addEventListener("click", () => {
 
   window.location.href = "listmaker.html";
 });
+// 도장 선택 메뉴
+const stampSelect = document.getElementById("stampSelect");
 
+// 저장된 도장 선택 상태 불러오기
+stampSelect.value = selectedStamp;
+
+// 도장 변경
+stampSelect.addEventListener("change", function() {
+  selectedStamp = this.value;
+
+  // 선택한 도장 저장
+  localStorage.setItem("pocaSelectedStamp", selectedStamp);
+
+  // 화면에 표시된 모든 도장 변경
+  document.querySelectorAll(".owned-stamp").forEach(img => {
+    img.src = selectedStamp;
+  });
+});
 render();
 </script>
 </body>
