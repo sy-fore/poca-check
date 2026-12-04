@@ -578,6 +578,12 @@ footer{text-align:center;color:#666573;font-size:10px;margin-top:35px;letter-spa
     vertical-align: middle;
   }
 }
+    /* 포카 이미지 저장 및 드래그 방지 */
+.photo img {
+  -webkit-user-drag: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
 </style>
 </head>
 <body>
@@ -7724,6 +7730,19 @@ stampSelect.addEventListener("change", function() {
   document.querySelectorAll(".owned-stamp").forEach(img => {
     img.src = selectedStamp;
   });
+});
+    // 포카 이미지 우클릭 및 드래그 저장 방지
+document.addEventListener("contextmenu", function(e) {
+  if (e.target.closest(".photo img:not(.owned-stamp)")) {
+    e.preventDefault();
+  }
+});
+
+// 이미지 드래그 방지
+document.addEventListener("dragstart", function(e) {
+  if (e.target.closest(".photo img")) {
+    e.preventDefault();
+  }
 });
 render();
 </script>
