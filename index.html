@@ -427,7 +427,30 @@ footer{text-align:center;color:#666573;font-size:10px;margin-top:35px;letter-spa
     padding-right: 8px !important;
   }
 }
+/* 검색창과 카테고리 한 줄 정렬 */
+.toolbar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  align-items: center;
+  width: 100%;
+}
 
+.toolbar .search {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+}
+
+.toolbar #categorySelect,
+.toolbar #sortSelect,
+.toolbar #stampSelect {
+  flex: 0 0 auto !important;
+  width: 110px !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+}
 </style>
 </head>
 <body>
