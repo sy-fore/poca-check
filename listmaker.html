@@ -7796,20 +7796,20 @@ const catalogue = [
 // 이미지 목록을 사이트에 표시
 // =====================================
 
-/*cards = catalogue.map(item => ({
+
+// 이미지 목록을 사이트에 표시
+cards = catalogue.map(item => ({
   id: item.id,
   name: item.name,
   category: item.category,
-  tags: item.tags,
+  tags: item.tags || '',
   src: item.image,
+  frontSrc: item.image,
   backSrc: item.image
     .replace(/^img\//, "back/")
     .replace(/(\.[^/.]+)$/i, "-back$1")
-}));*/
-  cards = data.map(c => ({
-  ...c,
-  frontSrc: c.src
 }));
+
 
 // 저장된 리스트메이커 선택 상태 복원
 const validIds = new Set(cards.map(card => card.id));
