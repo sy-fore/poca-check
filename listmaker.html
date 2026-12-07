@@ -756,7 +756,7 @@ footer,
 </footer>
 <div class="toast" id="toast"></div>
 <script>
-let cards=[], selected=new Set(), ownedCards=new Set(), wantedCards=new Set();
+let cards=[], selected=new Set(), ownedCards=new Set(), wantedCards=new Set();let cardSides = {};
 const $=id=>document.getElementById(id);
 const LISTMAKER_STATE_KEY = 'pocaListmakerSelection';
 function saveListmakerSelection(){
@@ -1023,7 +1023,9 @@ titleLines.forEach((line, i) => {
    const x=isTrade?(side==='owned'?pad+ (localIndex%cols)*(cardW+gap):W/2+22+(localIndex%cols)*(cardW+gap)):pad+(localIndex%cols)*(cardW+gap);
    const y=startY+Math.floor(localIndex/cols)*(imgH+nameH+gap);
    ctx.fillStyle='#292933';ctx.fillRect(x,y,cardW,imgH);
-   const img=await loadImage(c.src);const ratio=Math.min(cardW/img.naturalWidth,imgH/img.naturalHeight),dw=img.naturalWidth*ratio,dh=img.naturalHeight*ratio;
+  // PNG 저장 시에는 항상 앞면 이미지 사용
+const frontImage = c.frontSrc || c.src;
+const img = await loadImage(frontImage);const ratio=Math.min(cardW/img.naturalWidth,imgH/img.naturalHeight),dw=img.naturalWidth*ratio,dh=img.naturalHeight*ratio;
    ctx.drawImage(img,x+(cardW-dw)/2,y+(imgH-dh)/2,dw,dh);
     ctx.strokeStyle='#3A3A46';ctx.strokeRect(x,y,cardW,imgH);
    ctx.fillStyle=textColor;ctx.font=`800 ${Math.max(9,Math.min(15,cardW/9))}px Arial,sans-serif`;
@@ -7794,7 +7796,7 @@ const catalogue = [
 // 이미지 목록을 사이트에 표시
 // =====================================
 
-cards = catalogue.map(item => ({
+/*cards = catalogue.map(item => ({
   id: item.id,
   name: item.name,
   category: item.category,
@@ -7803,6 +7805,10 @@ cards = catalogue.map(item => ({
   backSrc: item.image
     .replace(/^img\//, "back/")
     .replace(/(\.[^/.]+)$/i, "-back$1")
+}));*/
+  cards = data.map(c => ({
+  ...c,
+  frontSrc: c.src
 }));
 
 // 저장된 리스트메이커 선택 상태 복원
