@@ -149,7 +149,24 @@ h1{font-size:21px;letter-spacing:2px;margin:0}.sub{font-size:10px;color:var(--mu
   inset: 0;
   background: #252530;
 }
-.card-info{padding:10px 2px 2px}.card-title{font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-meta{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-info{padding:10px 2px 2px}
+
+.card-title {
+  font-size: 12px;
+  font-weight: 750;
+  white-space: normal;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  line-height: 1.5;
+  min-height: 36px;
+}
+
+.card-meta{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:5px}.status{font-size:10px;color:var(--muted)}.status.owned{color:var(--green)}.qty{display:flex;align-items:center;gap:7px;background:#25252f;border-radius:8px;padding:3px}.qty button{border:0;background:transparent;color:#ddd;width:21px;height:21px;border-radius:5px}.qty button:hover{background:#41414e}.qty b{font-size:11px;min-width:12px;text-align:center}
 .empty{grid-column:1/-1;text-align:center;padding:50px 15px;color:var(--muted);border:1px dashed var(--line);border-radius:15px}
 .wishlist{margin-top:38px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.wish-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.wish-head h3{margin:0;font-size:17px}
@@ -584,22 +601,7 @@ footer{text-align:center;color:#666573;font-size:10px;margin-top:35px;letter-spa
   user-select: none !important;
   -webkit-user-select: none !important;
 }
-    /* 포카 이름 최대 2줄 자동 줄바꿈 */
-.chosen-name {
-  font-size: 8px;
-  font-weight: 800;
-  margin-top: 5px;
-  line-height: 1.4;
-  text-align: center;
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
+
 </style>
 </head>
 <body>
