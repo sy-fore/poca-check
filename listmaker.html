@@ -482,7 +482,31 @@ footer,
   position: relative;
   width: 100%;
 }
+/* 포카 앞면 / 뒷면 회전 애니메이션 */
+.item-photo img {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
 
+.item-photo img.flip-rotate {
+  animation: flipRight 0.6s ease-in-out;
+}
+
+@keyframes flipRight {
+  0% {
+    transform: perspective(800px) rotateY(0deg);
+  }
+
+  50% {
+    transform: perspective(800px) rotateY(90deg);
+    opacity: 0.3;
+  }
+
+  100% {
+    transform: perspective(800px) rotateY(180deg);
+    opacity: 1;
+  }
+}
 .item-photo img {
   display: block;
   width: 100%;
@@ -810,6 +834,7 @@ else inv.innerHTML=filtered.map(c=>`
   </div>
 `).join('');
 // 앞면 / 뒷면 전환
+// 앞면 / 뒷면 전환 + 오른쪽 회전 애니메이션
 inv.querySelectorAll('[data-side-toggle]').forEach(btn => {
   btn.addEventListener('click', e => {
     e.stopPropagation();
@@ -820,11 +845,24 @@ inv.querySelectorAll('[data-side-toggle]').forEach(btn => {
 
     const isBack = cardSides[id] !== 'back';
 
-    cardSides[id] = isBack ? 'back' : 'front';
+    // 기존 애니메이션 초기화
+    img.classList.remove('flip-rotate');
+    void img.offsetWidth;
 
-    img.src = isBack ? img.dataset.back : img.dataset.front;
+    // 오른쪽 회전 애니메이션 시작
+    img.classList.add('flip-rotate');
 
-    btn.textContent = isBack ? '앞면 보기' : '뒷면 보기';
+    // 회전 중간에 이미지 변경
+    setTimeout(() => {
+      cardSides[id] = isBack ? 'back' : 'front';
+      img.src = isBack ? img.dataset.back : img.dataset.front;
+      btn.textContent = isBack ? '앞면 보기' : '뒷면 보기';
+    }, 300);
+
+    // 애니메이션 종료 후 초기화
+    setTimeout(() => {
+      img.classList.remove('flip-rotate');
+    }, 600);
   });
 });
  inv.querySelectorAll('[data-owned]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const key=b.dataset.owned;ownedCards.has(key)?ownedCards.delete(key):ownedCards.add(key);wantedCards.delete(key);selected.add(key);render()}));
