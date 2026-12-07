@@ -477,6 +477,33 @@ footer,
     font-size: 10px;
   }
 }
+  /* 포카 앞면 / 뒷면 전환 버튼 */
+.item-photo {
+  position: relative;
+  width: 100%;
+}
+
+.item-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+}
+
+.item-photo .side-toggle {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  z-index: 5;
+  padding: 6px 9px;
+  border: 1px solid #3A3A46;
+  border-radius: 7px;
+  background: rgba(25, 25, 32, 0.9);
+  color: #F4F3F7;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
 </style>
 </head>
 <body>
@@ -748,8 +775,58 @@ function render(){
  $('inventoryCount').textContent=`${filtered.length}개  / 전체 ${cards.length}개`;
  const inv=$('inventory');
  if(!filtered.length){inv.innerHTML=`<div class="empty">${cards.length?'검색 결과가 없어요. 다른 키워드로 검색해 보세요.':'포카 목록을 불러오는 중…'}</div>`}
- else inv.innerHTML=filtered.map(c=>`<div class="item ${selected.has(c.id)||ownedCards.has(c.id)||wantedCards.has(c.id)?'selected':''}" data-id="${c.id}" title="클릭하여 선택"><span class="checkmark">✓</span><img src="${c.src}" alt=""><div class="iname">${escapeHtml(c.name)}</div><div class="itag">${escapeHtml(c.tags||'키워드 없음')}</div><div class="trade-actions"><button type="button" data-owned="${c.id}" class="${ownedCards.has(c.id)?'active':''}">보유</button><button type="button" data-wanted="${c.id}" class="${wantedCards.has(c.id)?'active':''}">희망</button></div></div>`).join('');
- inv.querySelectorAll('.item').forEach(el=>el.addEventListener('click',e=>{if(e.target.closest('button'))return;const key=el.dataset.id;selected.has(key)?selected.delete(key):selected.add(key);render()}));
+else inv.innerHTML=filtered.map(c=>`
+  <div class="item ${selected.has(c.id)||ownedCards.has(c.id)||wantedCards.has(c.id)?'selected':''}"
+       data-id="${c.id}" title="클릭하여 선택">
+
+    <span class="checkmark">✓</span>
+
+    <div class="item-photo">
+      <img
+        src="${cardSides[c.id] === 'back' ? c.backSrc : c.src}"
+        data-front="${c.src}"
+        data-back="${c.backSrc}"
+        alt=""
+      >
+
+      <button
+        type="button"
+        class="side-toggle"
+        data-side-toggle="${c.id}"
+      >
+        ${cardSides[c.id] === 'back' ? '앞면 보기' : '뒷면 보기'}
+      </button>
+    </div>
+
+    <div class="iname">${escapeHtml(c.name)}</div>
+    <div class="itag">${escapeHtml(c.tags||'키워드 없음')}</div>
+
+    <div class="trade-actions">
+      <button type="button" data-owned="${c.id}"
+        class="${ownedCards.has(c.id)?'active':''}">보유</button>
+      <button type="button" data-wanted="${c.id}"
+        class="${wantedCards.has(c.id)?'active':''}">희망</button>
+    </div>
+  </div>
+`).join('');
+// 앞면 / 뒷면 전환
+inv.querySelectorAll('[data-side-toggle]').forEach(btn => {
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+
+    const id = btn.dataset.sideToggle;
+    const item = btn.closest('.item');
+    const img = item.querySelector('.item-photo img');
+
+    const isBack = cardSides[id] !== 'back';
+
+    cardSides[id] = isBack ? 'back' : 'front';
+
+    img.src = isBack ? img.dataset.back : img.dataset.front;
+
+    btn.textContent = isBack ? '앞면 보기' : '뒷면 보기';
+  });
+});
  inv.querySelectorAll('[data-owned]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const key=b.dataset.owned;ownedCards.has(key)?ownedCards.delete(key):ownedCards.add(key);wantedCards.delete(key);selected.add(key);render()}));
  inv.querySelectorAll('[data-wanted]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const key=b.dataset.wanted;wantedCards.has(key)?wantedCards.delete(key):wantedCards.add(key);ownedCards.delete(key);selected.add(key);render()}));
  
@@ -7722,7 +7799,10 @@ cards = catalogue.map(item => ({
   name: item.name,
   category: item.category,
   tags: item.tags,
-  src: item.image
+  src: item.image,
+  backSrc: item.image
+    .replace(/^img\//, "back/")
+    .replace(/(\.[^/.]+)$/i, "-back$1")
 }));
 
 // 저장된 리스트메이커 선택 상태 복원
