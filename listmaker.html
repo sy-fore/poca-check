@@ -864,6 +864,37 @@ else inv.innerHTML=filtered.map(c=>`
     </div>
   </div>
 `).join('');
+  
+// 포카 카드 클릭 시 자유롭게 선택 및 해제
+inv.querySelectorAll('.item').forEach(item => {
+  item.addEventListener('click', () => {
+    const id = item.dataset.id;
+
+    if ($('listType').value === 'trade') {
+      // 교환 리스트에서는 기본적으로 희망 포카로 선택
+      if (wantedCards.has(id)) {
+        wantedCards.delete(id);
+        selected.delete(id);
+      } else {
+        ownedCards.delete(id);
+        wantedCards.add(id);
+        selected.add(id);
+      }
+    } else {
+      // 위시 리스트에서는 자유롭게 선택 및 해제
+      if (selected.has(id)) {
+        selected.delete(id);
+        ownedCards.delete(id);
+        wantedCards.delete(id);
+      } else {
+        selected.add(id);
+      }
+    }
+
+    render();
+  });
+});
+
 // 앞면 / 뒷면 전환
 // 앞면 / 뒷면 전환 + 오른쪽 회전 애니메이션
 
