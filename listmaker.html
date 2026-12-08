@@ -482,55 +482,31 @@ footer,
   position: relative;
   width: 100%;
 }
-
-/* index와 동일한 포카 3D 뒤집기 효과 */
-.item-photo {
-  position: relative;
-  width: 100%;
-  perspective: 1000px;
-}
-
-/* 회전하는 내부 영역 */
-.item-photo .flip-inner {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+/* 포카 앞면 / 뒷면 회전 애니메이션 */
+.item-photo img {
   transform-style: preserve-3d;
-  transform: rotateY(0deg);
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.3, 1);
-}
-
-/* 앞면과 뒷면 공통 */
-.item-photo .flip-face {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
   backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  overflow: hidden;
 }
 
-/* 앞면 */
-.item-photo .flip-front {
-  transform: rotateY(0deg);
+.item-photo img.flip-rotate {
+  animation: flipRight 0.6s ease-in-out;
 }
 
-/* 뒷면 */
-.item-photo .flip-back {
-  transform: rotateY(180deg);
-}
+@keyframes flipRight {
+  0% {
+    transform: perspective(800px) rotateY(0deg);
+  }
 
-/* 이미지 */
-.item-photo .flip-face img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: contain;
-}
+  50% {
+    transform: perspective(800px) rotateY(90deg);
+    opacity: 0.3;
+  }
 
+  100% {
+    transform: perspective(800px) rotateY(180deg);
+    opacity: 1;
+  }
+}
 .item-photo img {
   display: block;
   width: 100%;
@@ -829,39 +805,22 @@ else inv.innerHTML=filtered.map(c=>`
 
     <span class="checkmark">✓</span>
 
-    
-<div class="item-photo">
-
-  <div class="flip-inner"
-       data-angle="${cardSides[c.id] === 'back' ? 180 : 0}"
-       style="transform: rotateY(${cardSides[c.id] === 'back' ? 180 : 0}deg)">
-
-    <div class="flip-face flip-front">
+    <div class="item-photo">
       <img
-        src="${c.src}"
+        src="${cardSides[c.id] === 'back' ? c.backSrc : c.src}"
+        data-front="${c.src}"
+        data-back="${c.backSrc}"
         alt=""
       >
-    </div>
 
-    <div class="flip-face flip-back">
-      <img
-        src="${c.backSrc}"
-        alt=""
+      <button
+        type="button"
+        class="side-toggle"
+        data-side-toggle="${c.id}"
       >
+        ${cardSides[c.id] === 'back' ? '앞면 보기' : '뒷면 보기'}
+      </button>
     </div>
-
-  </div>
-
-  <button
-    type="button"
-    class="side-toggle"
-    data-side-toggle="${c.id}"
-  >
-    ${cardSides[c.id] === 'back' ? '앞면 보기' : '뒷면 보기'}
-  </button>
-
-</div>
-
 
     <div class="iname">${escapeHtml(c.name)}</div>
     <div class="itag">${escapeHtml(c.tags||'키워드 없음')}</div>
@@ -876,42 +835,36 @@ else inv.innerHTML=filtered.map(c=>`
 `).join('');
 // 앞면 / 뒷면 전환
 // 앞면 / 뒷면 전환 + 오른쪽 회전 애니메이션
-
-// 앞면 / 뒷면 전환
-// index.html과 동일한 3D 회전 방식
-
 inv.querySelectorAll('[data-side-toggle]').forEach(btn => {
   btn.addEventListener('click', e => {
     e.stopPropagation();
 
     const id = btn.dataset.sideToggle;
     const item = btn.closest('.item');
-    const inner = item.querySelector('.flip-inner');
+    const img = item.querySelector('.item-photo img');
 
-    // 현재 회전 각도
-    const currentAngle = Number(inner.dataset.angle || 0);
+    const isBack = cardSides[id] !== 'back';
 
-    // 180도 추가 회전
-    const nextAngle = currentAngle + 180;
+    // 기존 애니메이션 초기화
+    img.classList.remove('flip-rotate');
+    void img.offsetWidth;
 
-    // 상태 변경
-    cardSides[id] = cardSides[id] === 'back'
-      ? 'front'
-      : 'back';
+    // 오른쪽 회전 애니메이션 시작
+    img.classList.add('flip-rotate');
 
-    // 회전 각도 저장
-    inner.dataset.angle = nextAngle;
+    // 회전 중간에 이미지 변경
+    setTimeout(() => {
+      cardSides[id] = isBack ? 'back' : 'front';
+      img.src = isBack ? img.dataset.back : img.dataset.front;
+      btn.textContent = isBack ? '앞면 보기' : '뒷면 보기';
+    }, 300);
 
-    // 3D 회전 실행
-    inner.style.transform = `rotateY(${nextAngle}deg)`;
-
-    // 버튼 글자 변경
-    btn.textContent = cardSides[id] === 'back'
-      ? '앞면 보기'
-      : '뒷면 보기';
+    // 애니메이션 종료 후 초기화
+    setTimeout(() => {
+      img.classList.remove('flip-rotate');
+    }, 600);
   });
 });
-
  inv.querySelectorAll('[data-owned]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const key=b.dataset.owned;ownedCards.has(key)?ownedCards.delete(key):ownedCards.add(key);wantedCards.delete(key);selected.add(key);render()}));
  inv.querySelectorAll('[data-wanted]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const key=b.dataset.wanted;wantedCards.has(key)?wantedCards.delete(key):wantedCards.add(key);ownedCards.delete(key);selected.add(key);render()}));
  
